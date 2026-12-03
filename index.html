@@ -262,6 +262,32 @@ button.chip{background:transparent;font-family:inherit;cursor:pointer}
 .tkm-rep{margin-top:10px;font-size:13px}.tkm-rep div{padding:9px 0;border-top:1px solid var(--line)}
 @media(max-width:1180px){#tk-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#tk-list{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Реєстр справ ===== */
+.rg-tb{width:100%;min-width:900px;border-collapse:collapse;font-size:14px}
+.rg-tb th{font-size:12px;font-weight:500;text-align:left;padding:16px 18px;color:var(--faint);border-bottom:1px solid var(--line)}
+.rg-tb td{padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rg-tb tr:last-child td{border-bottom:0}
+.rg-tb tbody tr{transition:background .3s}.rg-tb tbody tr:hover{background:var(--glow)}
+.rg-cl{font-weight:700}
+.rg-tp{color:var(--mut)}
+.rg-seg{display:flex;gap:4px;margin-bottom:6px}
+.rg-seg i{display:block;width:24px;height:4px;border-radius:4px;background:var(--line)}
+.rg-seg i.d{background:var(--sky)}.rg-seg i.c{background:var(--amb)}
+.rg-stl{font-size:14px;color:var(--mut)}
+.rg-who{display:inline-block;min-width:96px;text-align:left;padding:7px 16px;border-radius:99px;border:0;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:filter .2s,transform .2s}
+.rg-who:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.rg-who[data-w=court],.rg-who[data-w=organ]{background:color-mix(in srgb,var(--amb) 16%,transparent);color:var(--amb)}
+.rg-who[data-w=client]{background:color-mix(in srgb,#c2492b 14%,transparent);color:#c2492b}
+html[data-theme=dark] .rg-who[data-w=client]{background:color-mix(in srgb,#f08a6b 16%,transparent);color:#f08a6b}
+.rg-who[data-w=we]{background:color-mix(in srgb,var(--sky) 14%,transparent);color:var(--sky)}
+.rg-wait{display:block;min-width:140px;max-width:260px;padding:4px 6px;margin:-4px -6px;border-radius:8px;color:var(--mut);outline:none;word-break:break-word;-webkit-user-select:text;user-select:text}
+.rg-wait:hover{background:var(--c1)}
+.rg-wait:focus{background:var(--c1);box-shadow:0 0 0 2px var(--glow)}
+.rg-wait:empty::before{content:"Додати…";color:var(--faint)}
+.rg-rem{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.rg-rem .rg-date{width:auto!important;padding:6px 8px!important;font-size:13px;border-radius:9px;min-height:34px}
+.rg-rem .late{color:var(--amb);font-weight:700;font-size:12px}
 </style>
 </head>
 <body>
@@ -461,6 +487,7 @@ button.chip{background:transparent;font-family:inherit;cursor:pointer}
       <button class="btn-o hv on" type="button" id="adv-tab-cases" onclick="switchAdvTab('cases')">Судові справи</button>
       <button class="btn-o hv" type="button" id="adv-tab-clients" onclick="switchAdvTab('clients')">Актуальні клієнти</button>
       <button class="btn-o hv" type="button" id="adv-tab-tasks" onclick="switchAdvTab('tasks')">Актуальні завдання</button>
+      <button class="btn-o hv" type="button" id="adv-tab-registry" onclick="switchAdvTab('registry')">Реєстр</button>
       <button class="tg hv" aria-label="Змінити тему"><i></i></button>
       <button class="btn-o hv" type="button" data-refresh>Оновити</button>
       <button class="btn-o hv" type="button" data-logout>Вийти</button>
@@ -509,6 +536,25 @@ button.chip{background:transparent;font-family:inherit;cursor:pointer}
       </div>
       <div id="tk-list"></div>
     </div>
+
+    <div id="adv-section-registry" style="display:none">
+      <div class="rv space-y-4"><span class="lbl acc">[ Єдиний реєстр ]</span><h1 class="serif text-4xl md:text-5xl font-medium leading-tight">Реєстр справ</h1>
+        <p class="text-sm leading-relaxed mut max-w-xl">Один рядок на справу: етап, чий хід, чого чекаємо і коли нагадати. Натисніть на чіп «Чий хід», щоб змінити.</p></div>
+      <div class="rv flex flex-wrap gap-4 items-center justify-between mb-6 mt-6">
+        <div class="flex flex-wrap gap-2" id="rg-f">
+          <button class="fc on" type="button" data-rf="all">Усі</button>
+          <button class="fc" type="button" data-rf="we">Ми</button>
+          <button class="fc" type="button" data-rf="court">Суд</button>
+          <button class="fc" type="button" data-rf="organ">Орган</button>
+          <button class="fc" type="button" data-rf="client">Клієнт</button>
+        </div>
+        <input id="rg-q" type="search" placeholder="Пошук за клієнтом, етапом…" aria-label="Пошук у реєстрі" style="max-width:320px">
+      </div>
+      <div class="glass rv" style="overflow-x:auto;border-radius:20px">
+        <table class="rg-tb"><thead><tr><th>Клієнт</th><th>Тип</th><th>Етап</th><th>Чий хід</th><th>Чого чекаємо</th><th>Нагадати</th></tr></thead><tbody id="rg-body"></tbody></table>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -1017,12 +1063,13 @@ const hhmm=ts=>new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-d
 let advTab='cases';
 window.switchAdvTab=function(tab){
   advTab=tab;
-  [['cases','#adv-section-cases','#adv-tab-cases'],['clients','#adv-section-clients','#adv-tab-clients'],['tasks','#adv-section-tasks','#adv-tab-tasks']].forEach(x=>{
+  [['cases','#adv-section-cases','#adv-tab-cases'],['clients','#adv-section-clients','#adv-tab-clients'],['tasks','#adv-section-tasks','#adv-tab-tasks'],['registry','#adv-section-registry','#adv-tab-registry']].forEach(x=>{
     $(x[1]).style.display=x[0]===tab?'block':'none';
     $(x[2]).classList.toggle('on',x[0]===tab);
   });
   if(tab==='clients')renderClients();
   if(tab==='tasks')renderTasks();
+  if(tab==='registry')renderRegistry();
 };
 
 function nextEv(c){if(!c.active)return null;const t=kyivYmd(),ev=[];
@@ -1436,6 +1483,71 @@ tkForm.addEventListener('submit',async e=>{
   finally{tkBusy=false;tkSub.disabled=false;tkSub.textContent=t0}
 });
 
+/* ---- реєстр справ ---- */
+const RG_WHO=[['court','Суд'],['client','Клієнт'],['organ','Орган'],['we','Ми']];
+let rgSt={};try{rgSt=JSON.parse(localStorage.getItem('lw-rg')||'{}')||{}}catch(e){rgSt={}}
+const rgSave=()=>{try{localStorage.setItem('lw-rg',JSON.stringify(rgSt))}catch(e){}};
+let rgFilter='all';
+const rgBody=$('#rg-body'),rgQ=$('#rg-q');
+
+function rgData(c){
+  const key=caseNo(c),s=rgSt[key]||{};
+  const ST=(Array.isArray(c.stages)&&c.stages.length)?c.stages:legacyStages(c);
+  let cur=ST.findIndex(x=>x.s==='cur'||x.s==='c');
+  if(cur<0)cur=ST.reduce((a,x,i)=>(x.s==='done'||x.s==='d')?i:a,-1)+1;
+  cur=Math.min(Math.max(cur,0),ST.length-1);
+  return {
+    key:key,ST:ST,cur:cur,
+    who:s.who||(c.ev?'court':'we'),
+    wait:s.wait!==undefined?s.wait:(c.ev?c.ev.label+' '+fmtYmd(c.ev.date):''),
+    remind:s.remind!==undefined?s.remind:(c.ev?c.ev.date:'')
+  };
+}
+function rgRow(c,r){
+  const seg=r.ST.map((x,i)=>'<i class="'+(i<r.cur?'d':i===r.cur?'c':'')+'"></i>').join('');
+  const w=RG_WHO.filter(x=>x[0]===r.who)[0];
+  const d=r.remind?daysTo(r.remind):null;
+  const lateTxt=d==null?'':d<0?'прострочено':d===0?'сьогодні':'';
+  return '<tr data-k="'+esc(r.key)+'">'+
+    '<td class="rg-cl">'+esc(dash(c.client))+'<div class="text-[11px] faint font-mono" style="font-weight:400">'+esc(r.key)+'</div></td>'+
+    '<td class="rg-tp">'+(c.kind==='other'?'Позасудова':'Суд')+'</td>'+
+    '<td><div class="rg-seg" aria-hidden="true">'+seg+'</div><div class="rg-stl">'+esc(dash(r.ST[r.cur].t))+'</div></td>'+
+    '<td><button type="button" class="rg-who" data-w="'+r.who+'" data-rg-who="'+esc(r.key)+'" title="Змінити, чий хід">'+w[1]+'</button></td>'+
+    '<td><span class="rg-wait" contenteditable="plaintext-only" spellcheck="false" data-rg-wait="'+esc(r.key)+'">'+esc(r.wait)+'</span></td>'+
+    '<td><div class="rg-rem"><input type="date" class="rg-date" data-rg-date="'+esc(r.key)+'" value="'+esc(r.remind||'')+'" aria-label="Нагадати">'+(lateTxt?'<span class="late">'+lateTxt+'</span>':'')+'</div></td>'+
+  '</tr>';
+}
+function renderRegistry(){
+  if(!rgBody||!DATA)return;
+  const q=(rgQ.value||'').trim().toLowerCase();
+  const all=CASES.filter(c=>c.active).map(c=>({c:c,r:rgData(c)}));
+  $$('#rg-f .fc').forEach(b=>{
+    const k=b.dataset.rf;if(!b.dataset.l)b.dataset.l=b.textContent;
+    b.classList.toggle('on',k===rgFilter);
+    b.textContent=b.dataset.l+' · '+(k==='all'?all.length:all.filter(x=>x.r.who===k).length);
+  });
+  const rows=all.filter(x=>(rgFilter==='all'||x.r.who===rgFilter)&&(!q||[x.c.client,x.r.key,x.r.ST[x.r.cur].t,x.r.wait].join(' ').toLowerCase().includes(q)));
+  rows.sort((a,b)=>String(a.r.remind||'9999').localeCompare(String(b.r.remind||'9999')));
+  rgBody.innerHTML=rows.length?rows.map(x=>rgRow(x.c,x.r)).join(''):'<tr><td colspan="6" class="faint" style="text-align:center;padding:40px">Нічого не знайдено</td></tr>';
+}
+rgBody.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rg-who]');if(!b)return;
+  const k=b.dataset.rgWho,keys=RG_WHO.map(x=>x[0]),i=keys.indexOf(b.dataset.w);
+  rgSt[k]=Object.assign({},rgSt[k],{who:keys[(i+1)%keys.length]});rgSave();renderRegistry();
+});
+rgBody.addEventListener('focusout',e=>{
+  const w=e.target.closest('[data-rg-wait]');if(!w)return;
+  const k=w.dataset.rgWait,v=w.textContent.trim();
+  rgSt[k]=Object.assign({},rgSt[k],{wait:v});rgSave();
+});
+rgBody.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-rg-wait]')){e.preventDefault();e.target.blur()}});
+rgBody.addEventListener('change',e=>{
+  const d=e.target.closest('[data-rg-date]');if(!d)return;
+  rgSt[d.dataset.rgDate]=Object.assign({},rgSt[d.dataset.rgDate],{remind:d.value});rgSave();renderRegistry();
+});
+$('#rg-f').addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(!b)return;rgFilter=b.dataset.rf;renderRegistry()});
+rgQ.addEventListener('input',renderRegistry);
+
 /* ---- трекер справи: етапи приходять з бекенду (c.stages: 6 кроків, судові/позасудові), STAGES — запасний варіант ---- */
 const STAGES=['Первинний аналіз та запити','Підготовка позову / документа','Позов / звернення надіслано','Відкрито провадження / в роботі','Розгляд та засідання','Рішення та виконання'];
 function stageIdxFromText(raw){
@@ -1508,7 +1620,7 @@ $('#cl-tl').innerHTML=STAGES.map(()=>'<li><i></i><span class="sk" style="width:5
 $('#cl-docs').innerHTML='<span class="sk"></span><span class="sk"></span>';$('#cl-next-d').innerHTML='<span class="sk" style="width:120px"></span>';
 $('#cl-pct').textContent='…';$('#cl-bar').style.width='0'}}
 
-function renderAll(){if(role==='advocate'){prepare();renderAdvStats();renderAdv();renderClients();renderTasks()}else if(role==='client')renderClient()}
+function renderAll(){if(role==='advocate'){prepare();renderAdvStats();renderAdv();renderClients();renderTasks();renderRegistry()}else if(role==='client')renderClient()}
 function setSync(m){const el=$(role==='advocate'?'#adv-sync':'#cl-sync');if(el)el.textContent=m}
 function readCache(rl){try{const o=JSON.parse(sess.get(KC)||'null');return o&&o.role===rl&&Date.now()-o.t<216e5?o:null}catch(e){return null}}
 async function api(body,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);
