@@ -303,6 +303,31 @@ html[data-theme=dark] .rg-who[data-w=client]{background:color-mix(in srgb,#f08a6
 .rg-ed:empty::before{content:attr(data-ph);color:var(--faint);font-weight:400}
 .rg-sub.rg-ed{margin:2px -6px -4px}
 #rg-modal .motion-sel{height:50px;min-height:50px;font-size:14px!important}
+
+.rg-who::after{content:"▾";margin-left:8px;font-size:10px;opacity:.65}
+.rg-who[data-w=organ]{background:color-mix(in srgb,#8b5cf6 15%,transparent);color:#7c3aed}
+html[data-theme=dark] .rg-who[data-w=organ]{color:#a78bfa}
+.rg-pop{position:fixed;z-index:90;width:250px;padding:8px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px -16px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.16,1,.3,1)}
+.rg-pop.on{opacity:1;transform:none}
+.rg-pop-h{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--faint);padding:6px 10px 8px}
+.rg-pop button{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:11px;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.rg-pop button:hover,.rg-pop button:focus-visible{background:var(--glow);outline:none}
+.rg-pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.rg-pt b{font-size:13px;font-weight:600}.rg-pt small{font-size:11px;color:var(--mut)}
+.rg-ck{opacity:0;color:var(--acc);font-weight:700}.rg-pop button.on .rg-ck{opacity:1}
+.rg-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.rg-dot[data-w=court]{background:var(--amb)}.rg-dot[data-w=organ]{background:#8b5cf6}.rg-dot[data-w=client]{background:#c2492b}.rg-dot[data-w=we]{background:var(--sky)}
+.rg-name{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer;transition:color .2s;word-break:break-word}
+.rg-name:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.rg-cnt{display:inline-block;margin-left:8px;min-width:20px;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--mut);font-size:10px;font-weight:700;vertical-align:middle;text-align:center}
+.rgh-day{font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--faint);margin:20px 0 6px}
+.rgh-it{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.rgh-tm{flex:none;width:42px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:1px}
+.rgh-dot{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--sky)}
+.rgh-it.new .rgh-dot{background:var(--acc)}.rgh-it.note .rgh-dot{background:var(--amb)}
+.rgh-a{min-width:0;font-size:13px;line-height:1.5;word-break:break-word}.rgh-a b{font-weight:600}
+.rgh-d{margin-top:2px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.rgh-o{text-decoration:line-through;opacity:.65}.rgh-ar{color:var(--faint)}
+.rgh-it.note .rgh-d{color:var(--fg);white-space:pre-line}
 </style>
 </head>
 <body>
@@ -719,6 +744,20 @@ html[data-theme=dark] .rg-who[data-w=client]{background:color-mix(in srgb,#f08a6
     <p id="rgm-err" role="alert" class="text-xs amb" style="min-height:16px"></p>
     <button class="btn btn-w w-full hv" type="submit" id="rgm-submit">Зберегти →</button>
   </form>
+</div>
+
+<div id="rg-hist" class="lm" role="dialog" aria-modal="true" aria-labelledby="rgh-name" aria-hidden="true" inert>
+  <div class="lm-bd" data-rgh-close></div>
+  <div class="glass lm-card" data-lenis-prevent style="width:min(600px,100%);max-height:88vh;overflow-y:auto;overscroll-behavior:contain">
+    <button type="button" class="hv" data-rgh-close aria-label="Закрити" style="position:absolute;top:16px;right:18px;font-size:24px;line-height:1;background:none;border:0;color:var(--mut);z-index:2">×</button>
+    <span class="lbl acc">Історія змін</span>
+    <h2 class="serif text-2xl font-medium mt-2 pr-8" id="rgh-name"></h2>
+    <div class="text-xs mut mt-2" id="rgh-sub"></div>
+    <div class="flex flex-wrap gap-2 mt-4" id="rgh-now"></div>
+    <div class="flex gap-2 mt-6"><input id="rgh-note" maxlength="300" autocomplete="off" placeholder="Додати нотатку до історії…" style="flex:1;min-width:0"><button type="button" class="btn-o hv on" id="rgh-add">Додати</button></div>
+    <div class="lbl faint mt-6" style="font-size:10px" id="rgh-cnt"></div>
+    <div id="rgh-list"></div>
+  </div>
 </div>
 
 <div id="client-modal" class="lm" role="dialog" aria-modal="true" aria-labelledby="cm-name" aria-hidden="true" inert>
@@ -1526,17 +1565,105 @@ const RG_WHO=[['court','Суд'],['client','Клієнт'],['organ','Орган'
 const RG_TYPES=['Документ','NDA','Договір','Аудит','Спецдозвіл','Консультація','Позов','Інше'];
 const MS=['Новий запит','Підготовка','Узгодження','Підписання / подання','Опрацювання','Завершено'];
 const rgLoad=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-let rgSt=rgLoad('lw-rg')||{},rgEx=rgLoad('lw-rg-ex');if(!Array.isArray(rgEx))rgEx=[];
-const rgSave=()=>{try{localStorage.setItem('lw-rg',JSON.stringify(rgSt));localStorage.setItem('lw-rg-ex',JSON.stringify(rgEx))}catch(e){}};
+let rgSt=rgLoad('lw-rg')||{},rgEx=rgLoad('lw-rg-ex'),rgLog=rgLoad('lw-rg-log');if(!Array.isArray(rgEx))rgEx=[];if(!rgLog||typeof rgLog!=='object'||Array.isArray(rgLog))rgLog={};
+const rgSave=()=>{try{localStorage.setItem('lw-rg',JSON.stringify(rgSt));localStorage.setItem('lw-rg-ex',JSON.stringify(rgEx));localStorage.setItem('lw-rg-log',JSON.stringify(rgLog))}catch(e){}};
 let rgFilter='all';
 const rgBody=$('#rg-body'),rgQ=$('#rg-q');
 const rgCur=x=>Math.min(Math.max(x.stage|0,0),MS.length-1);
 
+const RG_LBL={who:'Чий хід',wait:'Чого чекаємо',remind:'Нагадати',stage:'Прогрес',stageText:'Етап',client:'Клієнт',title:'Суть',type:'Тип'};
+const RG_HINT={court:'Чекаємо суд',client:'Чекаємо клієнта',organ:'Чекаємо орган / установу',we:'Наш хід, робимо ми'};
+const rgClamp=v=>Math.min(Math.max(v|0,0),MS.length-1);
+function rgAdd(key,kind,d){const l=rgLog[key]=rgLog[key]||[];l.push(Object.assign({t:Date.now(),k:kind},d));if(l.length>300)l.splice(0,l.length-300)}
+function rgDisp(f,v,it){
+  if(f==='who')return(RG_WHO.filter(x=>x[0]===v)[0]||['','-'])[1];
+  if(f==='remind')return v?fmtYmd(v):'-';
+  if(f==='stage')return MS[rgClamp(v)];
+  if(f==='stageText')return v||MS[it.cur];
+  return v||'-';
+}
+function rgDiff(o,n){
+  const io={cur:rgClamp(o.stage)},inw={cur:rgClamp(n.stage)};
+  ['client','title','type','stageText','stage','who','wait','remind'].forEach(f=>{
+    const a=rgDisp(f,o[f],io),b=rgDisp(f,n[f],inw);
+    if(a!==b)rgAdd(n.id,'chg',{f:RG_LBL[f],o:a,n:b});
+  });
+}
 function rgSet(key,p){
+  const it=rgItems().find(z=>z.key===key);
+  if(it){
+    const old={who:it.who,wait:it.wait,remind:it.remind,client:it.client,title:it.sub,type:it.type,stage:it.cur,stageText:it.stl===MS[it.cur]?'':it.stl};
+    Object.keys(p).forEach(f=>{
+      if(f==='stageText'&&!it.manual)return;
+      const a=rgDisp(f,old[f],it),b=rgDisp(f,p[f],f==='stage'?{cur:rgClamp(p[f])}:it);
+      if(a!==b)rgAdd(key,'chg',{f:RG_LBL[f],o:a,n:b});
+    });
+  }
   const x=rgEx.find(e=>e.id===key);
   if(x)Object.assign(x,p);else rgSt[key]=Object.assign({},rgSt[key],p);
   rgSave();
 }
+
+/* історія змін по справі */
+const rghEl=$('#rg-hist');let rghKey='';
+const rgDT=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'});
+const rgTM=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'});
+function rgDayLbl(ts){const d=rgDT.format(ts);if(d===rgDT.format(Date.now()))return 'Сьогодні · '+d;if(d===rgDT.format(Date.now()-864e5))return 'Вчора · '+d;return d}
+function renderHist(){
+  const it=rgItems().find(z=>z.key===rghKey);
+  const L=(rgLog[rghKey]||[]).slice().reverse();
+  $('#rgh-name').textContent=it?(it.client||'Без імені'):'-';
+  $('#rgh-sub').textContent=it?[it.sub,it.type,it.stl].filter(Boolean).join(' · '):'';
+  $('#rgh-now').innerHTML=it?'<span class="chip ok">Чий хід: '+esc(rgDisp('who',it.who))+'</span>'+(it.wait?'<span class="chip">Чекаємо: '+esc(it.wait)+'</span>':'')+(it.remind?'<span class="chip warn">Нагадати: '+esc(fmtYmd(it.remind))+'</span>':''):'';
+  $('#rgh-cnt').textContent='Журнал · записів: '+L.length;
+  let last='';
+  $('#rgh-list').innerHTML=L.length?L.map(e=>{
+    const day=rgDayLbl(e.t);let o='';
+    if(day!==last){o+='<div class="rgh-day">'+esc(day)+'</div>';last=day}
+    const body=e.k==='chg'?'<b>'+esc(e.f)+'</b><div class="rgh-d"><span class="rgh-o">'+esc(e.o)+'</span><span class="rgh-ar">→</span><span>'+esc(e.n)+'</span></div>'
+      :e.k==='note'?'<b>Нотатка</b><div class="rgh-d">'+esc(e.a)+'</div>':'<b>'+esc(e.a)+'</b>';
+    return o+'<div class="rgh-it '+esc(e.k)+'" title="'+esc(rgDT.format(e.t)+' '+rgTM.format(e.t))+'"><span class="rgh-tm">'+rgTM.format(e.t)+'</span><span class="rgh-dot"></span><div class="rgh-a">'+body+'</div></div>';
+  }).join(''):'<div class="faint text-sm py-8 text-center">Змін ще не було. Тут з’являтимуться всі дії по справі з датою й часом.</div>';
+}
+function openHist(key){rghKey=key;$('#rgh-note').value='';renderHist();mOpen(rghEl);rghEl.querySelector('.lm-card').scrollTop=0}
+function addNote(){
+  const v=$('#rgh-note').value.trim();if(!v)return;
+  rgAdd(rghKey,'note',{a:v});rgSave();$('#rgh-note').value='';renderHist();renderRegistry();
+}
+$('#rgh-add').addEventListener('click',addNote);
+$('#rgh-note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNote()}});
+rghEl.addEventListener('click',e=>{if(e.target.closest('[data-rgh-close]'))mClose(rghEl)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&rghEl.classList.contains('on'))mClose(rghEl)});
+
+/* випадний список «Чий хід» */
+let popEl=null,popBtn=null;
+function closeWhoPop(){if(!popEl)return;popEl.remove();popEl=null;popBtn=null}
+function openWhoPop(btn){
+  if(popEl&&popBtn===btn){closeWhoPop();return}
+  closeWhoPop();
+  const it=rgItems().find(z=>z.key===btn.dataset.rgWho);if(!it)return;
+  const el=document.createElement('div');el.className='rg-pop';el.setAttribute('role','menu');
+  el.innerHTML='<div class="rg-pop-h">Чий хід</div>'+RG_WHO.map(w=>'<button type="button" role="menuitemradio" aria-checked="'+(w[0]===it.who)+'" data-v="'+w[0]+'" class="'+(w[0]===it.who?'on':'')+'"><span class="rg-dot" data-w="'+w[0]+'"></span><span class="rg-pt"><b>'+w[1]+'</b><small>'+RG_HINT[w[0]]+'</small></span><span class="rg-ck">✓</span></button>').join('');
+  document.body.appendChild(el);
+  const r=btn.getBoundingClientRect(),ph=el.offsetHeight,pw=el.offsetWidth;
+  let top=r.bottom+8;if(top+ph>innerHeight-12)top=Math.max(12,r.top-ph-8);
+  el.style.top=top+'px';el.style.left=Math.min(Math.max(12,r.left),innerWidth-pw-12)+'px';
+  requestAnimationFrame(()=>el.classList.add('on'));
+  popEl=el;popBtn=btn;
+  (el.querySelector('.on')||el.querySelector('button')).focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  if(!popEl)return;
+  const o=e.target.closest('.rg-pop button[data-v]');
+  if(o){const key=popBtn.dataset.rgWho,v=o.dataset.v;closeWhoPop();rgSet(key,{who:v});renderRegistry();return}
+  if(!e.target.closest('.rg-pop')&&!e.target.closest('[data-rg-who]'))closeWhoPop();
+});
+addEventListener('keydown',e=>{
+  if(!popEl)return;
+  if(e.key==='Escape'){const b=popBtn;closeWhoPop();if(b)b.focus();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const bs=[...popEl.querySelectorAll('button')],i=bs.indexOf(document.activeElement);bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}
+});
+addEventListener('scroll',closeWhoPop,true);addEventListener('resize',closeWhoPop);
 function rgItems(){
   const a=CASES.filter(c=>c.active).map(c=>{
     const key=caseNo(c),s=rgSt[key]||{};
@@ -1560,14 +1687,16 @@ function rgRow(it){
   const w=RG_WHO.filter(x=>x[0]===it.who)[0]||RG_WHO[3];
   const d=it.remind?daysTo(it.remind):null;
   const late=d==null?'':d<0?'прострочено':d===0?'сьогодні':'';
+  const n=(rgLog[it.key]||[]).length;
+  const nm='<button type="button" class="rg-name" data-rg-hist="'+k+'" title="Історія змін">'+esc(it.client||'Без імені')+'</button>'+(n?'<span class="rg-cnt" title="Записів в історії">'+n+'</span>':'');
   const acts=it.manual?'<span class="rg-act"><button type="button" class="cp" data-rg-edit="'+k+'" title="Редагувати у формі" aria-label="Редагувати">✎</button><button type="button" class="cp" data-rg-del="'+k+'" title="Видалити" aria-label="Видалити">×</button></span>':'';
-  const cl=it.manual?'<div class="rg-cwrap"><div style="min-width:0">'+rgEd(k,'client',it.client,'Клієнт')+rgEd(k,'title',it.sub,'Суть…','rg-sub')+'</div>'+acts+'</div>'
-    :'<div>'+esc(it.client)+'<div class="text-[11px] faint font-mono" style="font-weight:400">'+esc(it.sub)+'</div></div>';
+  const cl=it.manual?'<div class="rg-cwrap"><div style="min-width:0">'+nm+rgEd(k,'title',it.sub,'Суть…','rg-sub')+'</div>'+acts+'</div>'
+    :'<div>'+nm+'<div class="text-[11px] faint font-mono" style="font-weight:400">'+esc(it.sub)+'</div></div>';
   return '<tr data-k="'+k+'">'+
     '<td class="rg-cl">'+cl+'</td>'+
     '<td class="rg-tp">'+(it.manual?rgEd(k,'type',it.type,'Тип'):esc(it.type))+'</td>'+
     '<td><div class="rg-seg">'+seg+'</div>'+(it.manual?rgEd(k,'stageText',it.stl,'Етап…','rg-stl'):'<div class="rg-stl">'+esc(it.stl)+'</div>')+'</td>'+
-    '<td><button type="button" class="rg-who" data-w="'+it.who+'" data-rg-who="'+k+'" title="Змінити, чий хід">'+w[1]+'</button></td>'+
+    '<td><button type="button" class="rg-who" data-w="'+it.who+'" data-rg-who="'+k+'" title="Обрати, чий хід">'+w[1]+'</button></td>'+
     '<td><span class="rg-wait" contenteditable="plaintext-only" spellcheck="false" data-rg-wait="'+k+'">'+esc(it.wait)+'</span></td>'+
     '<td><div class="rg-rem"><input type="date" class="rg-date" data-rg-date="'+k+'" value="'+esc(it.remind||'')+'" aria-label="Нагадати">'+(late?'<span class="late">'+late+'</span>':'')+'</div></td>'+
   '</tr>';
@@ -1587,13 +1716,15 @@ function renderRegistry(){
 }
 rgBody.addEventListener('click',e=>{
   const b=e.target.closest('[data-rg-who]');
-  if(b){const keys=RG_WHO.map(x=>x[0]),i=keys.indexOf(b.dataset.w);rgSet(b.dataset.rgWho,{who:keys[(i+1)%keys.length]});renderRegistry();return}
+  if(b){openWhoPop(b);return}
+  const hb=e.target.closest('[data-rg-hist]');
+  if(hb){openHist(hb.dataset.rgHist);return}
   const s=e.target.closest('[data-rg-seg]');
   if(s){rgSet(s.dataset.rgSeg,{stage:+s.dataset.i});renderRegistry();return}
   const ed=e.target.closest('[data-rg-edit]');
   if(ed){openRgModal(ed.dataset.rgEdit);return}
   const dl=e.target.closest('[data-rg-del]');
-  if(dl){if(confirm('Видалити запис з реєстру?')){rgEx=rgEx.filter(x=>x.id!==dl.dataset.rgDel);rgSave();renderRegistry()}}
+  if(dl){if(confirm('Видалити запис з реєстру?')){const did=dl.dataset.rgDel;rgEx=rgEx.filter(x=>x.id!==did);delete rgLog[did];rgSave();renderRegistry()}}
 });
 rgBody.addEventListener('focusout',e=>{
   const f=e.target.closest('[data-rg-f]');
@@ -1648,7 +1779,7 @@ rgmForm.addEventListener('submit',e=>{
   const o={id:rgmEdit||'M'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),client:client,title:title,
     type:$('#rgm-type').value.trim(),stage:st,stageText:stt,who:$('#rgm-who').value,wait:$('#rgm-wait').value.trim(),remind:$('#rgm-remind').value};
   const i=rgEx.findIndex(x=>x.id===rgmEdit);
-  if(rgmEdit&&i>=0)rgEx[i]=o;else rgEx.push(o);
+  if(rgmEdit&&i>=0){rgDiff(rgEx[i],o);rgEx[i]=o}else{rgEx.push(o);rgAdd(o.id,'new',{a:'Запис створено'})}
   rgSave();rgFilter='all';mClose(rgmEl);renderRegistry();
   toast(rgmEdit?'Запис оновлено':'Додано в реєстр');
 });
