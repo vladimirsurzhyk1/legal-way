@@ -1689,9 +1689,10 @@ function rgRow(it){
   const late=d==null?'':d<0?'прострочено':d===0?'сьогодні':'';
   const n=(rgLog[it.key]||[]).length;
   const nm='<button type="button" class="rg-name" data-rg-hist="'+k+'" title="Історія змін">'+esc(it.client||'Без імені')+'</button>'+(n?'<span class="rg-cnt" title="Записів в історії">'+n+'</span>':'');
-  const acts=it.manual?'<span class="rg-act"><button type="button" class="cp" data-rg-edit="'+k+'" title="Редагувати у формі" aria-label="Редагувати">✎</button><button type="button" class="cp" data-rg-del="'+k+'" title="Видалити" aria-label="Видалити">×</button></span>':'';
+  const hb0='<button type="button" class="cp" data-rg-hist="'+k+'" title="Історія змін" aria-label="Історія змін"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>';
+  const acts='<span class="rg-act">'+hb0+(it.manual?'<button type="button" class="cp" data-rg-edit="'+k+'" title="Редагувати у формі" aria-label="Редагувати">✎</button><button type="button" class="cp" data-rg-del="'+k+'" title="Видалити" aria-label="Видалити">×</button>':'')+'</span>';
   const cl=it.manual?'<div class="rg-cwrap"><div style="min-width:0">'+nm+rgEd(k,'title',it.sub,'Суть…','rg-sub')+'</div>'+acts+'</div>'
-    :'<div>'+nm+'<div class="text-[11px] faint font-mono" style="font-weight:400">'+esc(it.sub)+'</div></div>';
+    :'<div class="rg-cwrap"><div style="min-width:0">'+nm+'<div class="text-[11px] faint font-mono" style="font-weight:400">'+esc(it.sub)+'</div></div>'+acts+'</div>';
   return '<tr data-k="'+k+'">'+
     '<td class="rg-cl">'+cl+'</td>'+
     '<td class="rg-tp">'+(it.manual?rgEd(k,'type',it.type,'Тип'):esc(it.type))+'</td>'+
