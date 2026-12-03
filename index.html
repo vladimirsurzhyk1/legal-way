@@ -330,6 +330,40 @@ html[data-theme=dark] .rg-who[data-w=organ]{color:#a78bfa}
 .rgh-it.note .rgh-d{color:var(--fg);white-space:pre-line}
 
 .tkc{cursor:pointer}.tkc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* реєстр: агенда за строками */
+.rgg{margin:0 0 26px}
+.rgg h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:700 11px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.rgg h3 b{padding:1px 9px;border-radius:99px;background:var(--line);color:var(--fg);letter-spacing:0}
+.rgg.late h3{color:#c2492b}.rgg.today h3{color:var(--amb)}
+.rgc{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:10px;background:var(--c1);border:1px solid var(--line);border-left-width:4px;border-radius:16px;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.rgc:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 16px 36px -20px var(--glow)}
+.rgc:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.rgc.late{border-left-color:#c2492b}.rgc.today{border-left-color:var(--amb)}
+.rgc-d{flex:none;width:76px;text-align:center;line-height:1.15}
+.rgc-d b{display:block;font:600 26px 'Cinzel',Georgia,serif}.rgc-d span{font-size:10px;text-transform:uppercase;color:var(--faint);letter-spacing:.08em}
+.rgc-d small{display:block;font-size:10px;margin-top:3px;color:var(--mut)}.rgc.late .rgc-d small{color:#c2492b;font-weight:700}
+.rgc-b{flex:1;min-width:0}
+.rgc-n{font-weight:700;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.rgc-w{color:var(--mut);margin-top:2px;word-break:break-word}
+.rgc-m{font-size:12px;color:var(--faint);margin-top:4px}
+.rgc-s{flex:none;width:120px}.rgc-s .rg-seg{margin:0 0 4px}.rgc-s .rg-seg i{width:16px}.rgc-s div{font-size:11px;color:var(--faint)}
+.rgc-go{flex:none;color:var(--faint);font-size:22px}
+.rgnc{font-size:10px;font-weight:700;letter-spacing:.1em;padding:2px 8px;border-radius:99px;border:1px solid #c2492b;color:#c2492b}
+@media(max-width:760px){.rgc{flex-wrap:wrap}.rgc-s{width:100%;order:5}.rgc-go{display:none}}
+/* дошка завдань: охайніше */
+#tk-list{gap:16px}
+.tkcol{border-radius:22px;padding:14px;border-top-width:1px;position:relative;background:color-mix(in srgb,var(--c1) 70%,transparent)}
+.tkcol::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:3px;border-radius:0 0 4px 4px;background:var(--faint)}
+.tkcol[data-col=prog]::before{background:var(--sky)}.tkcol[data-col=review]::before{background:var(--amb)}.tkcol[data-col=done]::before{background:var(--acc)}
+.tkc{border-radius:16px;padding:14px;margin-bottom:12px;border-left:3px solid transparent;box-shadow:0 10px 28px -22px rgba(0,0,0,.5)}
+.tkc.late{border-color:var(--line);border-left-color:#c2492b}
+.tkc-t b{font-size:15px}.tkc-chk{width:28px;height:28px;font-size:14px}
+.tkc-dl{flex:0 1 auto;padding:4px 10px;border-radius:99px;background:var(--line);font-weight:600;font-size:11px;white-space:nowrap}
+.tkc-dl.late{background:color-mix(in srgb,#c2492b 14%,transparent);color:#c2492b}
+.tkc-mv{margin-left:auto}.tkc-mv button{opacity:.5}.tkc:hover .tkc-mv button{opacity:1}
+@media(hover:none){.tkc-mv button{opacity:1}}
+.tkc-av{background:var(--glow);color:var(--acc)}
 </style>
 </head>
 <body>
@@ -581,7 +615,7 @@ html[data-theme=dark] .rg-who[data-w=organ]{color:#a78bfa}
 
     <div id="adv-section-registry" style="display:none">
       <div class="rv space-y-4"><span class="lbl acc">[ Єдиний реєстр ]</span><h1 class="serif text-4xl md:text-5xl font-medium leading-tight">Реєстр справ</h1>
-        <p class="text-sm leading-relaxed mut max-w-xl">Один рядок на справу: етап, чий хід, чого чекаємо і коли нагадати. Натисніть на чіп «Чий хід», щоб змінити. Кнопка «+ Додати» — для справ без суду: документ, договір, аудит тощо.</p></div>
+        <p class="text-sm leading-relaxed mut max-w-xl">Справи за строками: що горить, те вгорі. Натисніть на картку, щоб відкрити досьє з журналом змін, а на чіп «Чий хід» — щоб змінити. «+ Додати» — для справ без суду.</p></div>
       <div class="rv flex flex-wrap gap-4 items-center justify-between mb-6 mt-6">
         <div class="flex flex-wrap gap-2" id="rg-f">
           <button class="fc on" type="button" data-rf="all">Усі</button>
@@ -592,9 +626,7 @@ html[data-theme=dark] .rg-who[data-w=organ]{color:#a78bfa}
         </div>
         <div class="rg-top"><input id="rg-q" type="search" placeholder="Пошук за клієнтом, етапом…" aria-label="Пошук у реєстрі" style="max-width:320px"><button class="btn-o hv on" type="button" id="rg-new">+ Додати</button></div>
       </div>
-      <div class="glass rv" style="overflow-x:auto;border-radius:20px">
-        <table class="rg-tb"><thead><tr><th>Клієнт</th><th>Тип</th><th>Етап</th><th>Чий хід</th><th>Чого чекаємо</th><th>Нагадати</th></tr></thead><tbody id="rg-body"></tbody></table>
-      </div>
+      <div id="rg-body"></div>
     </div>
 
   </div>
@@ -742,6 +774,7 @@ html[data-theme=dark] .rg-who[data-w=organ]{color:#a78bfa}
       <div><label class="lbl block mut mb-2" style="font-size:10px" for="rgm-stage">Прогрес (смужка)</label><select id="rgm-stage" class="motion-sel"></select></div>
       <div><label class="lbl block mut mb-2" style="font-size:10px" for="rgm-remind">Нагадати</label><input type="date" id="rgm-remind"></div>
     </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="lbl block mut mb-2" style="font-size:10px" for="rgm-due">Строк (жорсткий / процесуальний)</label><input type="date" id="rgm-due"></div><label class="flex items-center gap-3 text-sm" style="cursor:pointer;margin-top:26px"><input type="checkbox" id="rgm-nc" style="width:20px;height:20px;padding:0!important"> Немає договору</label></div>
     <div><label class="lbl block mut mb-2" style="font-size:10px" for="rgm-wait">Чого чекаємо</label><input id="rgm-wait" maxlength="200" autocomplete="off" placeholder="Наприклад: реквізити від клієнта"></div>
     <p id="rgm-err" role="alert" class="text-xs amb" style="min-height:16px"></p>
     <button class="btn btn-w w-full hv" type="submit" id="rgm-submit">Зберегти →</button>
@@ -1481,6 +1514,7 @@ function renderTasks(){
       (items.length?items.map(tkCard).join(''):'<div class="tkempty">Порожньо</div>')+
       (extra?'<div class="tkempty">+ ще '+extra+' · дивіться у «Мій місяць»</div>':'')+'</div>';
   }).join('');
+  tkList.style.gridTemplateColumns=matchMedia('(min-width:1181px)').matches?TK_COLS.map(c=>rows.some(t=>tkColKey(t)===c[0])?'minmax(0,1fr)':'minmax(0,.5fr)').join(' '):'';
 }
 const tkBusyIds={};
 async function tkChangeStatus(id,status,ctrl,onFail){
@@ -1610,20 +1644,21 @@ let rgFilter='all';
 const rgBody=$('#rg-body'),rgQ=$('#rg-q');
 const rgCur=x=>Math.min(Math.max(x.stage|0,0),MS.length-1);
 
-const RG_LBL={who:'Чий хід',wait:'Чого чекаємо',remind:'Нагадати',stage:'Прогрес',stageText:'Етап',client:'Клієнт',title:'Суть',type:'Тип'};
+const RG_LBL={due:'Строк',nc:'Договір',who:'Чий хід',wait:'Чого чекаємо',remind:'Нагадати',stage:'Прогрес',stageText:'Етап',client:'Клієнт',title:'Суть',type:'Тип'};
 const RG_HINT={court:'Чекаємо суд',client:'Чекаємо клієнта',organ:'Чекаємо орган / установу',we:'Наш хід, робимо ми'};
 const rgClamp=v=>Math.min(Math.max(v|0,0),MS.length-1);
 function rgAdd(key,kind,d){const l=rgLog[key]=rgLog[key]||[];l.push(Object.assign({t:Date.now(),k:kind},d));if(l.length>300)l.splice(0,l.length-300)}
 function rgDisp(f,v,it){
   if(f==='who')return(RG_WHO.filter(x=>x[0]===v)[0]||['','-'])[1];
-  if(f==='remind')return v?fmtYmd(v):'-';
+  if(f==='remind'||f==='due')return v?fmtYmd(v):'-';
+  if(f==='nc')return v?'Без договору':'Є договір';
   if(f==='stage')return MS[rgClamp(v)];
   if(f==='stageText')return v||MS[it.cur];
   return v||'-';
 }
 function rgDiff(o,n){
   const io={cur:rgClamp(o.stage)},inw={cur:rgClamp(n.stage)};
-  ['client','title','type','stageText','stage','who','wait','remind'].forEach(f=>{
+  ['client','title','type','stageText','stage','who','wait','remind','due','nc'].forEach(f=>{
     const a=rgDisp(f,o[f],io),b=rgDisp(f,n[f],inw);
     if(a!==b)rgAdd(n.id,'chg',{f:RG_LBL[f],o:a,n:b});
   });
@@ -1631,7 +1666,7 @@ function rgDiff(o,n){
 function rgSet(key,p){
   const it=rgItems().find(z=>z.key===key);
   if(it){
-    const old={who:it.who,wait:it.wait,remind:it.remind,client:it.client,title:it.sub,type:it.type,stage:it.cur,stageText:it.stl===MS[it.cur]?'':it.stl};
+    const old={due:it.due,nc:it.nc,who:it.who,wait:it.wait,remind:it.remind,client:it.client,title:it.sub,type:it.type,stage:it.cur,stageText:it.stl===MS[it.cur]?'':it.stl};
     Object.keys(p).forEach(f=>{
       if(f==='stageText'&&!it.manual)return;
       const a=rgDisp(f,old[f],it),b=rgDisp(f,p[f],f==='stage'?{cur:rgClamp(p[f])}:it);
@@ -1648,12 +1683,8 @@ const rghEl=$('#rg-hist');let rghKey='';
 const rgDT=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'});
 const rgTM=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'});
 function rgDayLbl(ts){const d=rgDT.format(ts);if(d===rgDT.format(Date.now()))return 'Сьогодні · '+d;if(d===rgDT.format(Date.now()-864e5))return 'Вчора · '+d;return d}
-function renderHist(){
-  const it=rgItems().find(z=>z.key===rghKey);
+function renderHistList(){
   const L=(rgLog[rghKey]||[]).slice().reverse();
-  $('#rgh-name').textContent=it?(it.client||'Без імені'):'-';
-  $('#rgh-sub').textContent=it?[it.sub,it.type,it.stl].filter(Boolean).join(' · '):'';
-  $('#rgh-now').innerHTML=it?'<span class="chip ok">Чий хід: '+esc(rgDisp('who',it.who))+'</span>'+(it.wait?'<span class="chip">Чекаємо: '+esc(it.wait)+'</span>':'')+(it.remind?'<span class="chip warn">Нагадати: '+esc(fmtYmd(it.remind))+'</span>':''):'';
   $('#rgh-cnt').textContent='Журнал · записів: '+L.length;
   let last='';
   $('#rgh-list').innerHTML=L.length?L.map(e=>{
@@ -1664,10 +1695,38 @@ function renderHist(){
     return o+'<div class="rgh-it '+esc(e.k)+'" title="'+esc(rgDT.format(e.t)+' '+rgTM.format(e.t))+'"><span class="rgh-tm">'+rgTM.format(e.t)+'</span><span class="rgh-dot"></span><div class="rgh-a">'+body+'</div></div>';
   }).join(''):'<div class="faint text-sm py-8 text-center">Змін ще не було. Тут з’являтимуться всі дії по справі з датою й часом.</div>';
 }
+function renderHist(){
+  const it=rgItems().find(z=>z.key===rghKey);
+  $('#rgh-name').textContent=it?(it.client||'Без імені'):'-';
+  $('#rgh-sub').textContent=it?[it.sub,it.type].filter(Boolean).join(' · '):'';
+  const lb=t=>'<div class="lbl faint mb-2" style="font-size:10px">'+t+'</div>';
+  if(it){
+    const seg=it.labels.map((l,i)=>'<i class="'+(i<it.cur?'d':i===it.cur?'c':'')+'"'+(it.manual?' data-rg-seg="'+i+'" title="'+esc(l)+'"':'')+'></i>').join('');
+    $('#rgh-now').innerHTML='<div style="width:100%" class="space-y-4">'+
+      '<div>'+lb('Чий хід')+'<div class="flex flex-wrap gap-2">'+RG_WHO.map(w=>'<button type="button" class="rg-who" data-w="'+w[0]+'" data-rgh-w="'+w[0]+'" style="opacity:'+(w[0]===it.who?1:.4)+'">'+w[1]+'</button>').join('')+'</div></div>'+
+      '<div>'+lb('Етап · '+esc(it.stl))+'<div class="rg-seg">'+seg+'</div></div>'+
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div>'+lb('Строк (жорсткий)')+'<input type="date" id="rgh-due" value="'+esc(it.due)+'"></div><div>'+lb('Нагадати')+'<input type="date" id="rgh-rem" value="'+esc(it.remind)+'"></div></div>'+
+      '<div>'+lb('Чого чекаємо')+'<input id="rgh-wait" maxlength="200" autocomplete="off" value="'+esc(it.wait)+'"></div>'+
+      '<label class="flex items-center gap-3 text-sm" style="cursor:pointer"><input type="checkbox" id="rgh-nc" style="width:20px;height:20px;padding:0!important"'+(it.nc?' checked':'')+'> Немає договору про надання правничої допомоги</label>'+
+      (it.manual?'<div class="flex gap-2"><button type="button" class="btn-o hv" data-rgh-edit>Редагувати</button><button type="button" class="btn-o hv" data-rgh-del>Видалити</button></div>':'')+'</div>';
+  }else $('#rgh-now').innerHTML='';
+  renderHistList();
+}
+rghEl.addEventListener('click',e=>{
+  const w=e.target.closest('[data-rgh-w]');if(w){rgSet(rghKey,{who:w.dataset.rghW});renderHist();renderRegistry();return}
+  const s=e.target.closest('[data-rg-seg]');if(s){rgSet(rghKey,{stage:+s.dataset.rgSeg});renderHist();renderRegistry();return}
+  if(e.target.closest('[data-rgh-edit]')){const k=rghKey;mClose(rghEl);openRgModal(k);return}
+  if(e.target.closest('[data-rgh-del]')&&confirm('Видалити запис з реєстру?')){const k=rghKey;rgEx=rgEx.filter(x=>x.id!==k);delete rgLog[k];rgSave();mClose(rghEl);renderRegistry()}
+});
+rghEl.addEventListener('change',e=>{
+  const m={'rgh-due':'due','rgh-rem':'remind','rgh-wait':'wait'}[e.target.id];
+  if(m){rgSet(rghKey,{[m]:e.target.value.trim()});renderHistList();renderRegistry();return}
+  if(e.target.id==='rgh-nc'){rgSet(rghKey,{nc:e.target.checked});renderHistList();renderRegistry()}
+});
 function openHist(key){rghKey=key;$('#rgh-note').value='';renderHist();mOpen(rghEl);rghEl.querySelector('.lm-card').scrollTop=0}
 function addNote(){
   const v=$('#rgh-note').value.trim();if(!v)return;
-  rgAdd(rghKey,'note',{a:v});rgSave();$('#rgh-note').value='';renderHist();renderRegistry();
+  rgAdd(rghKey,'note',{a:v});rgSave();$('#rgh-note').value='';renderHistList();renderRegistry();
 }
 $('#rgh-add').addEventListener('click',addNote);
 $('#rgh-note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNote()}});
@@ -1713,33 +1772,29 @@ function rgItems(){
     return {key:key,manual:false,client:dash(c.client),sub:key,type:c.kind==='other'?'Позасудова':'Суд',labels:ST.map(x=>x.t),cur:cur,stl:ST[cur].t,
       who:s.who||(c.ev?'court':'we'),
       wait:s.wait!==undefined?s.wait:(c.ev?c.ev.label+' '+fmtYmd(c.ev.date):''),
-      remind:s.remind!==undefined?s.remind:(c.ev?c.ev.date:'')};
+      due:s.due!==undefined?s.due:(c.ev?c.ev.date:''),remind:s.remind||'',nc:!!s.nc};
   });
   const b=rgEx.map(x=>({key:x.id,manual:true,client:x.client||'',sub:x.title||'',type:x.type||'',labels:MS,cur:rgCur(x),
-    stl:x.stageText||MS[rgCur(x)],who:x.who||'we',wait:x.wait||'',remind:x.remind||''}));
+    stl:x.stageText||MS[rgCur(x)],who:x.who||'we',wait:x.wait||'',due:x.due||'',remind:x.remind||'',nc:!!x.nc}));
   return a.concat(b);
 }
-const rgEd=(k,f,v,ph,cls)=>'<span class="rg-ed'+(cls?' '+cls:'')+'" contenteditable="plaintext-only" spellcheck="false" data-rg-id="'+k+'" data-rg-f="'+f+'" data-ph="'+ph+'">'+esc(v)+'</span>';
-function rgRow(it){
-  const k=esc(it.key);
-  const seg=it.labels.map((l,i)=>'<i class="'+(i<it.cur?'d':i===it.cur?'c':'')+'"'+(it.manual?' data-rg-seg="'+k+'" data-i="'+i+'" title="'+esc(l)+'"':'')+'></i>').join('');
+const rgEd=()=>'';
+const RG_MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],RG_WD=['нд','пн','вт','ср','чт','пт','сб'];
+const rgDate=it=>it.due&&it.remind?(it.due<it.remind?it.due:it.remind):(it.due||it.remind||'');
+const RG_GRP=[['late','Прострочено',n=>n<0],['today','Сьогодні',n=>n===0],['week','Цього тижня',n=>n>0&&n<=7],['later','Пізніше',n=>n>7]];
+function rgCard(it){
+  const k=esc(it.key),dt=rgDate(it),n=dt?daysTo(dt):null;
   const w=RG_WHO.filter(x=>x[0]===it.who)[0]||RG_WHO[3];
-  const d=it.remind?daysTo(it.remind):null;
-  const late=d==null?'':d<0?'прострочено':d===0?'сьогодні':'';
-  const n=(rgLog[it.key]||[]).length;
-  const nm='<button type="button" class="rg-name" data-rg-hist="'+k+'" title="Історія змін">'+esc(it.client||'Без імені')+'</button>'+(n?'<span class="rg-cnt" title="Записів в історії">'+n+'</span>':'');
-  const hb0='<button type="button" class="cp" data-rg-hist="'+k+'" title="Історія змін" aria-label="Історія змін"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>';
-  const acts='<span class="rg-act">'+hb0+(it.manual?'<button type="button" class="cp" data-rg-edit="'+k+'" title="Редагувати у формі" aria-label="Редагувати">✎</button><button type="button" class="cp" data-rg-del="'+k+'" title="Видалити" aria-label="Видалити">×</button>':'')+'</span>';
-  const cl=it.manual?'<div class="rg-cwrap"><div style="min-width:0">'+nm+rgEd(k,'title',it.sub,'Суть…','rg-sub')+'</div>'+acts+'</div>'
-    :'<div class="rg-cwrap"><div style="min-width:0">'+nm+'<div class="text-[11px] faint font-mono" style="font-weight:400">'+esc(it.sub)+'</div></div>'+acts+'</div>';
-  return '<tr data-k="'+k+'">'+
-    '<td class="rg-cl">'+cl+'</td>'+
-    '<td class="rg-tp">'+(it.manual?rgEd(k,'type',it.type,'Тип'):esc(it.type))+'</td>'+
-    '<td><div class="rg-seg">'+seg+'</div>'+(it.manual?rgEd(k,'stageText',it.stl,'Етап…','rg-stl'):'<div class="rg-stl">'+esc(it.stl)+'</div>')+'</td>'+
-    '<td><button type="button" class="rg-who" data-w="'+it.who+'" data-rg-who="'+k+'" title="Обрати, чий хід">'+w[1]+'</button></td>'+
-    '<td><span class="rg-wait" contenteditable="plaintext-only" spellcheck="false" data-rg-wait="'+k+'">'+esc(it.wait)+'</span></td>'+
-    '<td><div class="rg-rem"><input type="date" class="rg-date" data-rg-date="'+k+'" value="'+esc(it.remind||'')+'" aria-label="Нагадати">'+(late?'<span class="late">'+late+'</span>':'')+'</div></td>'+
-  '</tr>';
+  const dd=dt?'<b>'+dt.slice(8)+'</b><span>'+RG_WD[new Date(dayNum(dt)*864e5).getUTCDay()]+' · '+RG_MON[+dt.slice(5,7)-1]+'</span><small>'+(n<0?'прострочено на '+(-n)+' дн.':relDays(n))+'</small>':'<b>–</b><span>без дати</span>';
+  const seg=it.labels.map((l,i)=>'<i class="'+(i<it.cur?'d':i===it.cur?'c':'')+'"></i>').join('');
+  const cnt=(rgLog[it.key]||[]).length;
+  const meta=[it.sub,it.type].filter((v,i,x)=>v&&x.indexOf(v)===i).join(' · ')+(it.due&&it.remind&&it.remind!==it.due?' · нагадати '+fmtYmd(it.remind):'');
+  return '<div class="rgc'+(n!=null&&n<0?' late':n===0?' today':'')+'" data-k="'+k+'" tabindex="0" role="button" aria-label="Відкрити досьє">'+
+    '<div class="rgc-d">'+dd+'</div>'+
+    '<div class="rgc-b"><div class="rgc-n">'+esc(it.client||'Без імені')+(it.nc?'<span class="rgnc" title="Немає договору про надання правничої допомоги">БЕЗ ДОГОВОРУ</span>':'')+(cnt?'<span class="rg-cnt" title="Записів в історії">'+cnt+'</span>':'')+'</div>'+
+    '<div class="rgc-w">'+(it.wait?esc(it.wait):'<span class="faint">Чого чекаємо: не вказано</span>')+'</div><div class="rgc-m">'+esc(meta)+'</div></div>'+
+    '<div class="rgc-s"><div class="rg-seg">'+seg+'</div><div>'+esc(it.stl)+'</div></div>'+
+    '<button type="button" class="rg-who" data-w="'+it.who+'" data-rg-who="'+k+'" title="Обрати, чий хід">'+w[1]+'</button><span class="rgc-go">›</span></div>';
 }
 function renderRegistry(){
   if(!rgBody||!DATA)return;
@@ -1751,9 +1806,16 @@ function renderRegistry(){
     b.textContent=b.dataset.l+' · '+(k==='all'?all.length:all.filter(x=>x.who===k).length);
   });
   const rows=all.filter(x=>(rgFilter==='all'||x.who===rgFilter)&&(!q||[x.client,x.sub,x.type,x.stl,x.wait].join(' ').toLowerCase().includes(q)));
-  rows.sort((a,b)=>String(a.remind||'9999').localeCompare(String(b.remind||'9999')));
-  rgBody.innerHTML=rows.length?rows.map(rgRow).join(''):'<tr><td colspan="6" class="faint" style="text-align:center;padding:40px">Нічого не знайдено</td></tr>';
+  const by=it=>{const d=rgDate(it);return d?daysTo(d):null};
+  const srt=(a,b)=>String(rgDate(a)).localeCompare(String(rgDate(b)));
+  let o='';
+  RG_GRP.forEach(g=>{const L=rows.filter(x=>{const n=by(x);return n!=null&&g[2](n)}).sort(srt);if(L.length)o+='<section class="rgg '+g[0]+'"><h3>'+g[1]+'<b>'+L.length+'</b></h3>'+L.map(rgCard).join('')+'</section>'});
+  const U=rows.filter(x=>by(x)==null);
+  if(U.length)o+='<section class="rgg"><h3>Без дати<b>'+U.length+'</b></h3>'+U.map(rgCard).join('')+'</section>';
+  rgBody.innerHTML=o||'<div class="faint" style="text-align:center;padding:40px">Нічого не знайдено</div>';
 }
+rgBody.addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const c=e.target.closest('.rgc');if(c)openHist(c.dataset.k)});
+rgBody.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.rgc');if(c&&e.target===c){e.preventDefault();openHist(c.dataset.k)}});
 rgBody.addEventListener('click',e=>{
   const b=e.target.closest('[data-rg-who]');
   if(b){openWhoPop(b);return}
@@ -1804,6 +1866,7 @@ function openRgModal(id){
   $('#rgm-who').value=x?(x.who||'we'):'we';
   $('#rgm-remind').value=x?(x.remind||''):'';
   $('#rgm-wait').value=x?(x.wait||''):'';
+  $('#rgm-due').value=x?(x.due||''):'';$('#rgm-nc').checked=x?!!x.nc:false;
   rgmErr.textContent='';
   mOpen(rgmEl);
   setTimeout(()=>$('#rgm-client').focus(),250);
@@ -1817,7 +1880,7 @@ rgmForm.addEventListener('submit',e=>{
   if(!client&&!title){rgmErr.textContent='Вкажіть клієнта або суть.';$('#rgm-client').focus();return}
   const st=+$('#rgm-stage').value;let stt=$('#rgm-stage-text').value.trim();if(stt===MS[st])stt='';
   const o={id:rgmEdit||'M'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),client:client,title:title,
-    type:$('#rgm-type').value.trim(),stage:st,stageText:stt,who:$('#rgm-who').value,wait:$('#rgm-wait').value.trim(),remind:$('#rgm-remind').value};
+    type:$('#rgm-type').value.trim(),stage:st,stageText:stt,who:$('#rgm-who').value,wait:$('#rgm-wait').value.trim(),remind:$('#rgm-remind').value,due:$('#rgm-due').value,nc:$('#rgm-nc').checked};
   const i=rgEx.findIndex(x=>x.id===rgmEdit);
   if(rgmEdit&&i>=0){rgDiff(rgEx[i],o);rgEx[i]=o}else{rgEx.push(o);rgAdd(o.id,'new',{a:'Запис створено'})}
   rgSave();rgFilter='all';mClose(rgmEl);renderRegistry();
