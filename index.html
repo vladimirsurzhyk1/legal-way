@@ -461,6 +461,17 @@ html[data-view=advocate] .lw-toast{bottom:calc(92px + env(safe-area-inset-bottom
 .rgc-s{grid-column:1/-1;width:100%}
 .rgc .rg-who{grid-column:1/-1;justify-self:stretch;text-align:center;min-height:40px}
 }
+
+/* v3 */
+html,body{overscroll-behavior-y:none}
+.rg-top{flex-wrap:nowrap}.rg-top input{flex:1;min-width:0}
+div:has(>#tk-q){flex-wrap:nowrap!important}#tk-q{flex:1;min-width:0}
+#rg-sync{font-size:11px;color:var(--faint);margin:-8px 0 14px}#rg-sync.er{color:#c2492b}
+@media(max-width:900px){
+html[data-view=advocate],html[data-view=client]{padding-top:0}
+.dh{position:fixed!important;top:0;left:0;right:0;z-index:60;box-sizing:border-box;height:calc(56px + env(safe-area-inset-top,0px))!important;max-height:calc(56px + env(safe-area-inset-top,0px));overflow:hidden;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:0!important;align-items:center!important}
+#view-advocate>.wrap,#view-client>.wrap{padding-top:calc(76px + env(safe-area-inset-top,0px))!important}
+}
 </style>
 </head>
 <body>
@@ -724,7 +735,7 @@ html[data-view=advocate] .lw-toast{bottom:calc(92px + env(safe-area-inset-bottom
         </div>
         <div class="rg-top"><input id="rg-q" type="search" placeholder="Пошук за клієнтом, етапом…" aria-label="Пошук у реєстрі" style="max-width:320px"><button class="btn-o hv on" type="button" id="rg-new">+ Додати</button></div>
       </div>
-      <div id="rg-body"></div>
+      <div id="rg-sync"></div><div id="rg-body"></div>
     </div>
 
   </div>
@@ -1291,7 +1302,7 @@ window.switchAdvTab=function(tab){
   $$('#adv-bnav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));toTop();
   if(tab==='clients')renderClients();
   if(tab==='tasks')renderTasks();
-  if(tab==='registry')renderRegistry();
+  if(tab==='registry'){renderRegistry();rgSync()}
 };
 
 function nextEv(c){if(!c.active)return null;const t=kyivYmd(),ev=[];
@@ -1944,12 +1955,13 @@ function rgApply(s){
 }
 let rgSyncT=null,rgSyncing=false,rgDirty=false;
 function rgPush(){if(role!=='advocate')return;clearTimeout(rgSyncT);rgSyncT=setTimeout(rgSync,700)}
+function rgStat(m){const el=document.getElementById('rg-sync');if(!el)return;el.className=m?'er':'';el.textContent=m?'Не синхронізовано: '+m:'Синхронізовано о '+hhmm(Date.now())}
 async function rgSync(){
   if(rgSyncing){rgDirty=true;return}
   const token=store.get(KT);if(!token||role!=='advocate')return;
   rgSyncing=true;rgDirty=false;
   try{
-    const r=await api({action:'registry_sync',token:token,state:rgState()},30000);
+    const r=await api({action:'registry_sync',token:token,state:rgState()},30000).catch(x=>({error:'немає зв’язку'}));rgStat(r&&r.ok&&r.state?'':((r&&r.error)||'сервер не підтримує registry_sync'));
     if(r&&r.ok&&r.state){
       rgApply(rgMerge(rgState(),r.state));
       renderRegistry();
@@ -1958,7 +1970,7 @@ async function rgSync(){
   }catch(e){}
   finally{rgSyncing=false;if(rgDirty)rgPush()}
 }
-setInterval(()=>{if(role==='advocate'&&!document.hidden)rgSync()},45000);
+setInterval(()=>{if(role==='advocate'&&!document.hidden){rgSync();if(Date.now()-lastLoad>9e4)loadData()}},45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='advocate')rgSync()});
 let rgFilter='all';
 const rgBody=$('#rg-body'),rgQ=$('#rg-q');
@@ -2105,13 +2117,13 @@ function rgSyncTasks(){
     if(!t||!t.id)return;
     const id='TK-'+t.id,x=rgEx.find(e=>e.id===id);
     if(x){
-      if(t.done&&rgCur(x)<MS.length-1){const o=MS[rgCur(x)];x.stage=MS.length-1;x.u=Date.now();rgAdd(id,'chg',{f:'Прогрес',o:o,n:MS[MS.length-1]});ch=true}
+      if(t.done&&rgCur(x)<MS.length-1){const o=MS[rgCur(x)];x.stage=MS.length-1;x.u=Math.max(x.u||0,2);rgAdd(id,'chg',{f:'Прогрес',o:o,n:MS[MS.length-1]});ch=true}
       return;
     }
     if(t.done||rgDel[id])return;
     const m=tkMeta(t);if(m.cat!=='firm')return;
-    rgEx.push({id:id,client:m.client,title:m.title,type:'Завдання',stage:0,stageText:'',who:tkWait[t.id]||'we',wait:'',remind:t.deadline||'',due:'',nc:false,u:Date.now()});
-    rgAdd(id,'new',{a:'Створено із завдання '+t.id});ch=true;
+    rgEx.push({id:id,client:m.client,title:m.title,type:'Завдання',stage:0,stageText:'',who:tkWait[t.id]||'we',wait:'',remind:t.deadline||'',due:'',nc:false,u:1});
+    (rgLog[id]=rgLog[id]||[]).push({t:Date.parse(t.createdAt)||1,k:'new',a:'Створено із завдання '+t.id});ch=true;
   });
   if(ch)rgSave();
 }
