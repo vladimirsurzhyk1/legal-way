@@ -472,6 +472,21 @@ html[data-view=advocate],html[data-view=client]{padding-top:0}
 .dh{position:fixed!important;top:0;left:0;right:0;z-index:60;box-sizing:border-box;height:calc(56px + env(safe-area-inset-top,0px))!important;max-height:calc(56px + env(safe-area-inset-top,0px));overflow:hidden;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:0!important;align-items:center!important}
 #view-advocate>.wrap,#view-client>.wrap{padding-top:calc(76px + env(safe-area-inset-top,0px))!important}
 }
+
+/* v4 */
+#adv-tbar{display:none}
+@media(max-width:900px){
+.dh{display:none!important}
+html[data-view=advocate] #adv-tbar,html[data-view=client] #adv-tbar{display:flex}
+#adv-tbar{position:fixed;top:0;left:0;right:0;z-index:60;box-sizing:border-box;height:calc(54px + env(safe-area-inset-top,0px));max-height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;align-items:center;justify-content:space-between;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line)}
+#adv-tbar .tb-l{display:flex;align-items:center;gap:10px;min-width:0}
+#adv-tbar img{height:30px;width:auto}
+#adv-tbar b{display:block;font-size:13px;letter-spacing:.2em}
+#adv-tbar small{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+#adv-tbar .tb-r{display:flex;align-items:center;gap:8px}
+#adv-tbar .btn-o{width:40px;padding:0}
+#adv-tbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+}
 </style>
 </head>
 <body>
@@ -741,6 +756,7 @@ html[data-view=advocate],html[data-view=client]{padding-top:0}
   </div>
 </div>
 
+<div id="adv-tbar"><div class="tb-l"><img src="logo-clean.png" class="lg-l" alt=""><img src="logo-white.png" class="lg-d" alt=""><div><b class="serif">LEGAL WAY</b><small>Кабінет</small></div></div><div class="tb-r"><button class="tg hv" aria-label="Змінити тему"><i></i></button><button class="btn-o hv" type="button" data-refresh aria-label="Оновити"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></button><button class="btn-o hv" type="button" data-logout aria-label="Вийти"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <nav id="adv-bnav" aria-label="Розділи кабінету">
 <button type="button" class="on" data-t="cases" onclick="switchAdvTab('cases')"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM9 7V4h6v3"/></svg>Справи</button>
 <button type="button" data-t="clients" onclick="switchAdvTab('clients')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.3c1.8.8 3 2.6 3 4.7"/></svg>Клієнти</button>
