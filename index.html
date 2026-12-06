@@ -367,6 +367,33 @@ html[data-theme=dark] body::before{background:url("data:image/svg+xml,%3Csvg xml
 .glass,.rgc,.tkcol,.dh,.public-header,.mq{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .dh,.public-header{background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
 }
+/* ===== Завдання в стилі Trello: загальна задача + підзадачі ===== */
+.tkc.grp{cursor:pointer}
+.tkc.grp>.tkc-t{margin:2px 0 0}
+.tkc.grp>.tkc-t b{font-size:15px}
+.tkpg{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.tkpg i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+.tkb{display:inline-flex;align-items:center;gap:6px;font:700 11px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--mut)}
+.tkb.ok{color:var(--acc)}
+.tkc-nx{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tkc-nx b{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-right:6px}
+.tkcl{display:flex;flex-direction:column}
+.tkcl-it{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line)}
+.tkcl-it:last-child{border-bottom:0}
+.tkcl-b{flex:1;min-width:0}
+.tkcl-t{font-size:14px;font-weight:600;line-height:1.4;word-break:break-word}
+.tkcl-it.done .tkcl-t{text-decoration:line-through;color:var(--faint);font-weight:500}
+.tkcl-m{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px;font-size:11px;color:var(--faint)}
+.tkcl-w{font:700 10px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.tkcl-w:hover{border-color:var(--sky);color:var(--sky)}
+.tkcl-w.on{color:var(--sky);border-color:var(--sky)}
+.tkcl-it .more{background:none;border:0;padding:0;font:600 11px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--acc);cursor:pointer}
+.tkcl-d{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--c1);font-size:13px;line-height:1.6;color:var(--mut);white-space:pre-line;word-break:break-word;-webkit-user-select:text;user-select:text}
+.tkcl-it.open .tkcl-d{display:block}
+.tkm2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.tkm2 .tkm{max-width:none}
+.tkm-big small{letter-spacing:.04em;text-transform:none;font:500 13px 'Plus Jakarta Sans',system-ui,sans-serif}
+
 </style>
 </head>
 <body>
@@ -1428,24 +1455,14 @@ document.addEventListener('click',async e=>{
   else{if(win&&!win.closed)win.close();toast(msg||'Не вдалося завантажити договір.')}
 });
 
-/* ---- завдання ---- */
-const tkList=$('#tk-list'),tkQ=$('#tk-q');let tkFilter='all',tkBusy=false;
+/* ---- завдання (Trello): загальна задача + підзадачі ---- */
+const tkList=$('#tk-list'),tkQ=$('#tk-q'),tdEl=$('#tkd-modal');let tkFilter='all',tkBusy=false,tdId='',tdGrp='';const tdOpen=new Set();
 const tkOverdue=t=>!t.done&&!!t.deadline&&daysTo(t.deadline)<0;
-const tkMatch={all:()=>true,open:t=>!t.done,urgent:t=>!t.done&&t.priority==='urgent',overdue:tkOverdue,done:t=>!!t.done};
-function tkRel(t){
-  if(!t.deadline||t.done)return '';
-  const d=daysTo(t.deadline);
-  return d<0?'прострочено на '+(-d)+' дн.':d===0?'сьогодні':d===1?'завтра':'через '+d+' дн.';
-}
+function tkRelD(dl,done){if(!dl||done)return '';const d=daysTo(dl);return d<0?'прострочено на '+(-d)+' дн.':d===0?'сьогодні':d===1?'завтра':'через '+d+' дн.'}
+const tkRel=t=>tkRelD(t.deadline,t.done);
 const TK_STATUSES=['Нове','В роботі','На перевірці','Виконано'];
 const tkIsDone=st=>/викон|закрит|done/i.test(String(st||''));
 const tkStKey=st=>{const n=normName(st);return n==='в роботі'?'prog':n==='на перевірці'?'review':n==='виконано'?'done':'new'};
-function tkSelectHtml(t){
-  const cur=String(t.status||'').trim()||TK_STATUSES[0];
-  const list=TK_STATUSES.indexOf(cur)===-1?TK_STATUSES.concat([cur]):TK_STATUSES;
-  return '<select class="motion-sel tk-status tkr-st" data-tk-id="'+esc(t.id)+'" data-prev="'+esc(cur)+'" data-st="'+tkStKey(cur)+'" aria-label="Статус завдання"'+(t.id?'':' disabled title="У завдання немає ID"')+'>'+
-    list.map(x=>'<option value="'+esc(x)+'"'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';
-}
 const TK_COLS=[['new','Нове','Нове'],['prog','В роботі','В роботі'],['review','Чекаємо відповідь','На перевірці'],['done','Виконано','Виконано']];
 const TK_WAIT=[['client','Чекаємо клієнта'],['organ','Чекаємо орган'],['court','Чекаємо суд']];
 let tkWait={};try{tkWait=JSON.parse(localStorage.getItem('lw-tk-wait')||'{}')||{}}catch(e){tkWait={}}
@@ -1455,11 +1472,69 @@ const tkInit=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).
 function tkMeta(t){
   let cat='',cli='';
   const d=String(t.description||'').replace(/^Категорія:[ \t]*(.+)$/mi,(m,a)=>{cat=a;return ''}).replace(/^Клієнт:[ \t]*(.+)$/mi,(m,a)=>{cli=a;return ''}).trim();
-  const plat=t.category==='platform'||/платформ/i.test(cat)||/^\s*\[P\d/i.test(String(t.title||''));
-  let title=String(t.title||'').replace(/^\s*\[P[\d.]+\]\s*/i,''),sub='';
+  const plat=t.category==='platform'||/платформ/i.test(cat)||/^\s*\[(LW\s+)?P\d/i.test(String(t.title||''));
+  let title=String(t.title||'').replace(/^\s*\[(LW\s+)?P[\d.]+\]\s*/i,''),sub='';
   if(plat){const i=title.indexOf(': ');if(i>0){sub=title.slice(i+2);title=title.slice(0,i)}}
   return {cat:plat?'platform':'firm',client:String(t.client||cli||'').trim(),desc:d,title:title,sub:sub};
 }
+
+/* --- загальна задача з плану: рядки tasks "[LW P15.1] ..." збираються в одну картку --- */
+const LW_RE=/^\s*\[LW\s+(P\d+)\.(\d+)\]\s*/i;
+function lwInfo(t){
+  const m=LW_RE.exec(String(t.title||''));if(!m)return null;
+  const d=String(t.description||'').replace(/^Категорія:[ \t]*.+$/mi,'').trim();
+  const p=/^Задача\s+(\d+):\s*([\s\S]*?)\.\s*Шаг\s+([\d.]+),\s*~(\d+)\s*мин\.\s*([\s\S]*)$/.exec(d);
+  return {parent:m[1].toUpperCase(),n:+m[2],step:String(t.title).replace(LW_RE,'').trim(),num:p?+p[1]:0,pname:p?p[2].trim():'',snum:p?p[3]:'',mins:p?+p[4]:0,detail:p?p[5].trim():d};
+}
+function tkCards(list){
+  const groups={},out=[];
+  list.forEach(t=>{
+    const i=lwInfo(t);
+    if(!i){out.push({kind:'single',t:t});return}
+    const g=groups[i.parent]||(groups[i.parent]={kind:'group',key:i.parent,steps:[],num:0,name:''});
+    if(i.pname&&!g.name){g.name=i.pname;g.num=i.num}
+    g.steps.push({t:t,i:i});
+  });
+  Object.keys(groups).forEach(k=>{const g=groups[k];g.steps.sort((a,b)=>a.i.n-b.i.n);out.push(g)});
+  return out;
+}
+function grpProps(g){
+  const S=g.steps,done=S.filter(s=>s.t.done).length,open=S.filter(s=>!s.t.done);
+  const started=S.some(s=>s.t.done||tkStKey(s.t.status)==='prog'||tkStKey(s.t.status)==='review');
+  const dls=open.map(s=>s.t.deadline).filter(Boolean).sort();
+  const allDone=S.length>0&&done===S.length;
+  return {total:S.length,done:done,allDone:allDone,col:allDone?'done':started?'prog':'new',deadline:dls[0]||'',
+    mins:open.reduce((a,s)=>a+s.i.mins,0),next:open[0]||null,assignee:S[0]?S[0].t.assignee:'',late:!!dls[0]&&daysTo(dls[0])<0};
+}
+function tkYm(t){
+  if(t.deadline)return String(t.deadline).slice(0,7);
+  const m=/^(\d{2})\.(\d{2})\.(\d{4})/.exec(String(t.createdAt||''));if(m)return m[3]+'-'+m[2];
+  const s=String(t.createdAt||'').slice(0,7);return /^\d{4}-\d{2}$/.test(s)?s:'';
+}
+function tkBuild(){
+  return tkCards(TASKS||[]).map(c=>{
+    if(c.kind==='group'){const p=grpProps(c);c.p=p;
+      return {c:c,col:p.col,cat:'platform',done:p.allDone,late:p.late,urgent:false,dl:p.deadline||'9999-99-99',ord:c.num||99,
+        text:[c.name,c.key].concat(c.steps.map(s=>s.i.step+' '+s.i.detail)).join(' ').toLowerCase()};
+    }
+    const t=c.t,m=tkMeta(t);
+    return {c:c,col:tkColKey(t),cat:m.cat,done:!!t.done,late:tkOverdue(t),urgent:t.priority==='urgent'&&!t.done,dl:t.deadline||'9999-99-99',ord:1000,
+      text:[t.id,t.title,t.description,t.assignee,t.status].join(' ').toLowerCase()};
+  });
+}
+function tkMonth(){
+  const ym=kyivYmd().slice(0,7),plat=[],platOther=[],firm=[];let steps=0,fin=0;
+  tkCards(TASKS||[]).forEach(c=>{
+    if(c.kind==='group'){
+      const ds=c.steps.filter(s=>s.t.done&&tkYm(s.t)===ym);
+      if(ds.length){const p=grpProps(c);steps+=ds.length;if(p.allDone)fin++;plat.push({g:c,p:p,ds:ds})}
+    }else if(c.t.done&&tkYm(c.t)===ym){(tkMeta(c.t).cat==='platform'?platOther:firm).push(c.t)}
+  });
+  plat.sort((a,b)=>a.g.num-b.g.num);
+  return {plat:plat,platOther:platOther,firm:firm,steps:steps+platOther.length,fin:fin};
+}
+
+/* --- картки --- */
 function tkCard(t){
   const m=tkMeta(t),od=tkOverdue(t),rel=tkRel(t),col=tkColKey(t),plat=m.cat==='platform',id=esc(t.id);
   const head=(plat||!m.client)?m.title:m.client;
@@ -1478,40 +1553,60 @@ function tkCard(t){
     '<span class="tkc-mv">'+(i>0?'<button type="button" data-tk-mv="'+id+'" data-dir="-1" aria-label="Назад: '+TK_COLS[i-1][1]+'">←</button>':'')+(i<3?'<button type="button" data-tk-mv="'+id+'" data-dir="1" aria-label="Далі: '+TK_COLS[i+1][1]+'">→</button>':'')+'</span>'+
     '<span class="tkc-av" title="'+esc(dash(t.assignee))+'">'+esc(tkInit(t.assignee))+'</span></div></div>';
 }
+function grpCard(g){
+  const p=g.p,pct=p.total?Math.round(100*p.done/p.total):0,nx=p.next;
+  const dl=p.allDone?'':(p.deadline?(p.late?'прострочено · '+fmtYmd(p.deadline):fmtYmd(p.deadline)+' · '+tkRelD(p.deadline)):'');
+  return '<div class="tkc grp'+(p.allDone?' done':'')+(p.late?' late':'')+'" tabindex="0" role="button" aria-label="Відкрити задачу з підзадачами" data-grp="'+esc(g.key)+'">'+
+    '<div class="tkc-tags"><span class="tkt s">Платформа</span>'+(g.num?'<span class="tkt">№ '+g.num+'</span>':'')+'</div>'+
+    '<div class="tkc-t"><b>'+esc(g.name||('Задача '+g.key))+'</b></div>'+
+    '<div class="tkpg"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="tkb'+(p.allDone?' ok':'')+'">☑ '+p.done+'/'+p.total+(p.mins&&!p.allDone?' · ≈ '+p.mins+' хв':'')+'</div>'+
+    (nx?'<div class="tkc-nx"><b>Далі</b>'+esc(nx.i.step)+'</div>':'')+
+    '<div class="tkc-f">'+(dl?'<span class="tkc-dl'+(p.late?' late':'')+'">'+dl+'</span>':'')+'<span class="tkc-mv"></span>'+
+    '<span class="tkc-av" title="'+esc(dash(p.assignee))+'">'+esc(tkInit(p.assignee))+'</span></div></div>';
+}
+function monthHtml(){
+  const mo=tkMonth();let mn='';
+  try{mn=new Intl.DateTimeFormat('uk-UA',{month:'long'}).format(new Date()).toUpperCase()}catch(e){}
+  const dd=t=>t.deadline?fmtYmd(t.deadline):'-';
+  const platBody=(mo.plat.length||mo.platOther.length)?
+    mo.plat.map(x=>'<div><b>'+(x.g.num?'Задача '+x.g.num+' · ':'')+esc(x.g.name||x.g.key)+'</b> <span class="faint">— '+x.p.done+' з '+x.p.total+' підзадач'+(x.p.allDone?' ✓':'')+'</span>'+
+      x.ds.map(s=>'<span style="display:block;padding:3px 0 0 12px;font-size:12px" class="mut">'+dd(s.t)+' · '+esc(s.i.step)+'</span>').join('')+'</div>').join('')+
+    mo.platOther.map(t=>'<div>'+dd(t)+' · '+esc(tkMeta(t).title)+'</div>').join('')
+    :'<div class="faint">Ще немає виконаних</div>';
+  const firmBody=mo.firm.length?mo.firm.map(t=>{const m=tkMeta(t);return '<div>'+dd(t)+' · '+esc(m.client?m.client+': '+m.title:m.title)+' <span class="faint">('+esc(dash(t.assignee))+')</span></div>'}).join(''):'<div class="faint">Ще немає виконаних</div>';
+  return '<div class="tkm2">'+
+    '<div class="tkm"><div class="lbl faint" style="font-size:10px">МІЙ МІСЯЦЬ · '+esc(mn)+' · ПЛАТФОРМА</div><div class="tkm-big">'+mo.steps+' <small>підзадач виконано · задач завершено: '+mo.fin+'</small></div><div class="tkm-rep">'+platBody+'</div></div>'+
+    '<div class="tkm"><div class="lbl faint" style="font-size:10px">МІЙ МІСЯЦЬ · '+esc(mn)+' · ЮРФІРМА</div><div class="tkm-big">'+mo.firm.length+' <small>виконано</small></div><div class="tkm-rep">'+firmBody+'</div></div></div>';
+}
 function renderTasks(){
   if(!tkList)return;
-  const all=TASKS||[],isP=t=>tkMeta(t).cat==='platform';
-  $('#tk-s1').textContent=all.filter(tkMatch.open).length;
-  $('#tk-s2').textContent=all.filter(tkMatch.urgent).length;
-  $('#tk-s3').textContent=all.filter(tkMatch.overdue).length;
-  const ym=kyivYmd().slice(0,7);
-  const md=all.filter(t=>t.done&&t.deadline&&t.deadline.slice(0,7)===ym).sort((a,b)=>a.deadline<b.deadline?-1:1);
-  const cnt={all:all.filter(tkMatch.open).length,firm:all.filter(t=>!t.done&&!isP(t)).length,platform:all.filter(t=>!t.done&&isP(t)).length,month:md.length};
+  const cards=tkBuild(),open=cards.filter(x=>!x.done);
+  $('#tk-s1').textContent=open.length;
+  $('#tk-s2').textContent=open.filter(x=>x.urgent).length;
+  $('#tk-s3').textContent=open.filter(x=>x.late).length;
+  const mo=tkMonth();
+  const cnt={all:open.length,firm:open.filter(x=>x.cat==='firm').length,platform:open.filter(x=>x.cat==='platform').length,month:mo.steps+mo.firm.length};
   $$('#tk-f .fc').forEach(b=>{const k=b.dataset.tf;if(!b.dataset.l)b.dataset.l=b.textContent;b.classList.toggle('on',k===tkFilter);b.textContent=b.dataset.l+' · '+(cnt[k]||0)});
   tkList.classList.toggle('tkmonth',tkFilter==='month');
-  if(tkFilter==='month'){
-    let mn='';try{mn=new Intl.DateTimeFormat('uk-UA',{month:'long'}).format(new Date()).toUpperCase()}catch(e){}
-    const by={};md.forEach(t=>{const k=dash(t.assignee);by[k]=(by[k]||0)+1});
-    tkList.innerHTML='<div class="tkm"><div class="lbl faint" style="font-size:10px">МІЙ МІСЯЦЬ · '+esc(mn)+'</div><div class="tkm-big">'+md.length+' <small>виконано</small></div>'+
-      Object.keys(by).map(k=>'<div class="text-xs mut">'+esc(k)+' · '+by[k]+'</div><div class="tkm-trk"><i style="width:'+Math.round(100*by[k]/md.length)+'%"></i></div>').join('')+
-      '<div class="tkm-rep">'+(md.length?md.map(t=>{const m=tkMeta(t);return '<div>'+fmtYmd(t.deadline)+' · '+esc(m.client?m.client+': '+m.title:m.title)+' <span class="faint">('+(m.cat==='platform'?'платформа':'юрфірма')+', '+esc(dash(t.assignee))+')</span></div>'}).join(''):'<div class="faint">Ще немає виконаних</div>')+'</div></div>';
-    return;
-  }
+  if(tkFilter==='month'){tkList.innerHTML=monthHtml();return}
   const q=(tkQ.value||'').trim().toLowerCase();
-  const rows=all.filter(t=>tkFilter==='all'||(tkFilter==='platform'?isP(t):!isP(t)))
-    .filter(t=>!q||[t.id,t.title,t.description,t.assignee,t.status].join(' ').toLowerCase().includes(q));
-  const byDl=(a,b)=>(Number(b.priority==='urgent')-Number(a.priority==='urgent'))||String(a.deadline||'9999-99-99').localeCompare(String(b.deadline||'9999-99-99'));
+  const rows=cards.filter(x=>(tkFilter==='all'||x.cat===tkFilter)&&(!q||x.text.indexOf(q)!==-1));
+  const byDl=(a,b)=>(Number(b.urgent)-Number(a.urgent))||String(a.dl).localeCompare(String(b.dl))||(a.ord-b.ord);
   tkList.innerHTML=TK_COLS.map(c=>{
-    let items=rows.filter(t=>tkColKey(t)===c[0]),extra=0;
-    if(c[0]==='done'){items.sort((a,b)=>String(b.deadline||'').localeCompare(String(a.deadline||'')));if(items.length>8){extra=items.length-8;items=items.slice(0,8)}}
+    let items=rows.filter(x=>x.col===c[0]),extra=0;
+    if(c[0]==='done'){items.sort((a,b)=>String(b.dl).localeCompare(String(a.dl)));if(items.length>8){extra=items.length-8;items=items.slice(0,8)}}
     else items.sort(byDl);
     return '<div class="tkcol" data-col="'+c[0]+'"><div class="tkch">'+c[1]+'<span>'+(items.length+extra)+'</span></div>'+
-      (items.length?items.map(tkCard).join(''):'<div class="tkempty">Порожньо</div>')+
+      (items.length?items.map(x=>x.c.kind==='group'?grpCard(x.c):tkCard(x.c.t)).join(''):'<div class="tkempty">Порожньо</div>')+
       (extra?'<div class="tkempty">+ ще '+extra+' · дивіться у «Мій місяць»</div>':'')+'</div>';
   }).join('');
-  tkList.style.gridTemplateColumns=matchMedia('(min-width:1181px)').matches?TK_COLS.map(c=>rows.some(t=>tkColKey(t)===c[0])?'minmax(0,1fr)':'minmax(0,.5fr)').join(' '):'';
+  tkList.style.gridTemplateColumns=matchMedia('(min-width:1181px)').matches?TK_COLS.map(c=>rows.some(x=>x.col===c[0])?'minmax(0,1fr)':'minmax(0,.5fr)').join(' '):'';
 }
+
+/* --- зміна статусу (бекенд оновлює рядок tasks за id) --- */
 const tkBusyIds={};
+const syncModal=()=>{if(tdEl.classList.contains('on'))fillDetail()};
 async function tkChangeStatus(id,status,ctrl,onFail){
   const token=store.get(KT);
   if(!token||role!=='advocate'){onFail&&onFail();toast('Сесія закінчилась. Увійдіть як адвокат.');return}
@@ -1525,7 +1620,7 @@ async function tkChangeStatus(id,status,ctrl,onFail){
       else{(DATA.tasks||[]).forEach(t=>{if(t.id===id){t.status=r.status||status;t.done=tkIsDone(t.status)}})}
       TASKS=DATA.tasks;
       sess.set(KC,JSON.stringify({role:role,t:lastLoad||Date.now(),data:DATA}));
-      renderTasks();
+      renderTasks();syncModal();
       toast('Статус змінено: '+(r.status||status));
     }else{
       onFail&&onFail();
@@ -1542,9 +1637,11 @@ function tkSet(id,status){
   const t=(TASKS||[]).find(x=>x.id===id);if(!t||!id)return;
   const ps=t.status,pd=t.done;
   if(String(ps||'')===status||(status==='Нове'&&!ps&&!pd))return;
-  t.status=status;t.done=tkIsDone(status);renderTasks();
-  tkChangeStatus(id,status,null,()=>{t.status=ps;t.done=pd;renderTasks()});
+  t.status=status;t.done=tkIsDone(status);renderTasks();syncModal();
+  tkChangeStatus(id,status,null,()=>{t.status=ps;t.done=pd;renderTasks();syncModal()});
 }
+
+/* --- події дошки --- */
 tkList.addEventListener('click',e=>{
   const w=e.target.closest('[data-tk-wait]');
   if(w){const id=w.dataset.tkWait,keys=TK_WAIT.map(x=>x[0]),i=keys.indexOf(tkWait[id]);tkWait[id]=keys[(i+1)%keys.length];tkSaveWait();renderTasks();return}
@@ -1554,14 +1651,17 @@ tkList.addEventListener('click',e=>{
   if(mv){const t=(TASKS||[]).find(x=>x.id===mv.dataset.tkMv);if(!t)return;
     const i=TK_COLS.findIndex(x=>x[0]===tkColKey(t)),n=TK_COLS[i+Number(mv.dataset.dir)];if(n)tkSet(t.id,n[2])}
 });
-/* картка завдання: повні деталі */
-const tdEl=$('#tkd-modal');let tdId='';
+
+/* --- відкрита картка: звичайне завдання або загальна задача з чек-листом --- */
 const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g,'<a href="$1" target="_blank" rel="noopener noreferrer" class="underline acc">$1</a>');
 const tdFmt=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?String(v):new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)};
+function fillDetail(){tdGrp?fillGroupDetail():fillTaskDetail()}
 function fillTaskDetail(){
   const t=(TASKS||[]).find(x=>x.id===tdId);if(!t)return;
   const m=tkMeta(t),plat=m.cat==='platform',od=tkOverdue(t),col=tkColKey(t),rel=tkRel(t);
-  const full=String(t.title||'').replace(/^\s*\[P[\d.]+\]\s*/i,'')||'Без назви';
+  const full=String(t.title||'').replace(/^\s*\[(LW\s+)?P[\d.]+\]\s*/i,'')||'Без назви';
+  $('#tkd-desc').previousElementSibling.textContent='Опис завдання';
+  $('#tkd-st').parentNode.style.display='';
   $('#tkd-title').textContent=(!plat&&m.client)?m.client+': '+full:full;
   $('#tkd-tags').innerHTML='<span class="tkt '+(plat?'s':'f')+'">'+(plat?'Платформа':'Юрфірма')+'</span>'+(t.priority==='urgent'&&!t.done?'<span class="tkt u">Терміново</span>':'')+(od?'<span class="tkt f">Прострочено</span>':'');
   const cur=TK_COLS.filter(c=>c[0]===col)[0];
@@ -1570,16 +1670,47 @@ function fillTaskDetail(){
   $('#tkd-desc').innerHTML=m.desc?linkify(m.desc):'<span class="faint">Опису немає</span>';
   $('#tkd-st').innerHTML=TK_COLS.map(c=>'<button type="button" class="fc'+(c[0]===col?' on':'')+'" data-tkd-st="'+esc(c[2])+'">'+esc(c[2])+'</button>').join('');
 }
-function openTaskDetail(id){tdId=id;fillTaskDetail();tdEl.querySelector('.lm-card').scrollTop=0;mOpen(tdEl)}
+function fillGroupDetail(){
+  const g=tkCards(TASKS||[]).filter(c=>c.kind==='group'&&c.key===tdGrp)[0];
+  if(!g){mClose(tdEl);return}
+  const p=grpProps(g),pct=p.total?Math.round(100*p.done/p.total):0;
+  $('#tkd-title').textContent=g.name||('Задача '+g.key);
+  $('#tkd-tags').innerHTML='<span class="tkt s">Платформа</span>'+(g.num?'<span class="tkt">№ '+g.num+'</span>':'')+(p.late?'<span class="tkt f">Прострочено</span>':'');
+  const stl={new:'Нове',prog:'В роботі',done:'Виконано'}[p.col];
+  $('#tkd-meta').innerHTML=rowHtml('Статус',stl)+rowHtml('Відповідальний',p.assignee)+rowHtml('Прогрес',p.done+' з '+p.total+' підзадач')+
+    (p.allDone?'':rowHtml('Залишилось',p.mins?'≈ '+p.mins+' хв':''))+(p.deadline&&!p.allDone?rowHtml('Найближчий дедлайн',fmtYmd(p.deadline)+' ('+tkRelD(p.deadline)+')'):'')+rowHtml('Код',g.key);
+  $('#tkd-desc').previousElementSibling.textContent='Підзадачі';
+  $('#tkd-st').parentNode.style.display='none';
+  $('#tkd-desc').innerHTML='<div class="tkpg" style="margin:0 0 6px"><i style="width:'+pct+'%"></i></div><div class="tkcl">'+
+    g.steps.map(s=>{
+      const t=s.t,wip=tkStKey(t.status)==='prog',op=tdOpen.has(t.id);
+      return '<div class="tkcl-it'+(t.done?' done':'')+(op?' open':'')+'">'+
+        '<button type="button" class="tkc-chk" role="checkbox" aria-checked="'+(!!t.done)+'" data-tkd-chk="'+esc(t.id)+'" aria-label="'+(t.done?'Повернути в роботу':'Позначити виконаною')+': '+esc(s.i.step)+'">'+(t.done?'✓':'')+'</button>'+
+        '<div class="tkcl-b"><div class="tkcl-t"><span class="faint">'+esc(s.i.snum||(g.key+'.'+s.i.n))+'</span> '+esc(s.i.step)+'</div>'+
+        '<div class="tkcl-m">'+(s.i.mins?'<span>~'+s.i.mins+' хв</span>':'')+(t.deadline&&!t.done?'<span>'+fmtYmd(t.deadline)+'</span>':'')+
+        (t.done?'':'<button type="button" class="tkcl-w'+(wip?' on':'')+'" data-tkd-wip="'+esc(t.id)+'">'+(wip?'В роботі ✓':'▶ В роботі')+'</button>')+
+        '<button type="button" class="more" data-tkd-more="'+esc(t.id)+'">'+(op?'Сховати':'Що зробити')+'</button></div>'+
+        '<div class="tkcl-d">'+linkify(s.i.detail||'Опису немає')+'</div></div></div>';
+    }).join('')+'</div>';
+}
+function openTaskDetail(id){tdId=id;tdGrp='';fillDetail();tdEl.querySelector('.lm-card').scrollTop=0;mOpen(tdEl)}
+function openGroupDetail(key){tdGrp=key;tdId='';fillDetail();tdEl.querySelector('.lm-card').scrollTop=0;mOpen(tdEl)}
 tdEl.addEventListener('click',e=>{
   if(e.target.closest('[data-tkd-close]')){mClose(tdEl);return}
+  const find=id=>(TASKS||[]).find(x=>x.id===id);
+  const ck=e.target.closest('[data-tkd-chk]');
+  if(ck){const t=find(ck.dataset.tkdChk);if(t)tkSet(t.id,t.done?'Нове':'Виконано');return}
+  const wp=e.target.closest('[data-tkd-wip]');
+  if(wp){const t=find(wp.dataset.tkdWip);if(t)tkSet(t.id,tkStKey(t.status)==='prog'?'Нове':'В роботі');return}
+  const mo=e.target.closest('[data-tkd-more]');
+  if(mo){const id=mo.dataset.tkdMore;tdOpen.has(id)?tdOpen.delete(id):tdOpen.add(id);fillDetail();return}
   const b=e.target.closest('[data-tkd-st]');
-  if(b){tkSet(tdId,b.dataset.tkdSt);fillTaskDetail();renderTasks()}
+  if(b)tkSet(tdId,b.dataset.tkdSt);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tdEl.classList.contains('on'))mClose(tdEl)});
-tkList.addEventListener('click',e=>{if(e.target.closest('button,a,select'))return;const c=e.target.closest('.tkc');if(c)openTaskDetail(c.dataset.id)});
-tkList.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.tkc');if(c&&e.target===c){e.preventDefault();openTaskDetail(c.dataset.id)}});
-tkList.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.tkc');if(!c)return;try{e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}catch(x){}c.classList.add('drag')});
+tkList.addEventListener('click',e=>{if(e.target.closest('button,a,select'))return;const c=e.target.closest('.tkc');if(!c)return;if(c.dataset.grp)openGroupDetail(c.dataset.grp);else openTaskDetail(c.dataset.id)});
+tkList.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.tkc');if(c&&e.target===c){e.preventDefault();if(c.dataset.grp)openGroupDetail(c.dataset.grp);else openTaskDetail(c.dataset.id)}});
+tkList.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.tkc');if(!c||!c.dataset.id)return;try{e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}catch(x){}c.classList.add('drag')});
 tkList.addEventListener('dragend',e=>{$$('.tkc.drag').forEach(c=>c.classList.remove('drag'));$$('.tkcol.over').forEach(c=>c.classList.remove('over'))});
 tkList.addEventListener('dragover',e=>{const c=e.target.closest('.tkcol');if(!c)return;e.preventDefault();$$('.tkcol.over').forEach(x=>{if(x!==c)x.classList.remove('over')});c.classList.add('over')});
 tkList.addEventListener('drop',e=>{const c=e.target.closest('.tkcol');if(!c)return;e.preventDefault();c.classList.remove('over');
@@ -1588,6 +1719,7 @@ tkList.addEventListener('drop',e=>{const c=e.target.closest('.tkcol');if(!c)retu
 $('#tk-f').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tkFilter=b.dataset.tf;renderTasks()});
 tkQ.addEventListener('input',renderTasks);
 
+/* --- нове завдання (як було) --- */
 const tkEl=$('#task-modal'),tkForm=$('#tk-form'),tkErr=$('#tk-err'),tkSub=$('#tk-submit');
 function openTaskModal(){
   tkForm.reset();
