@@ -1853,8 +1853,60 @@ const RG_WHO=[['court','Суд'],['client','Клієнт'],['organ','Орган'
 const RG_TYPES=['Документ','NDA','Договір','Аудит','Спецдозвіл','Консультація','Позов','Інше'];
 const MS=['Новий запит','Підготовка','Узгодження','Підписання / подання','Опрацювання','Завершено'];
 const rgLoad=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-let rgSt=rgLoad('lw-rg')||{},rgEx=rgLoad('lw-rg-ex'),rgLog=rgLoad('lw-rg-log');if(!Array.isArray(rgEx))rgEx=[];if(!rgLog||typeof rgLog!=='object'||Array.isArray(rgLog))rgLog={};
-const rgSave=()=>{try{localStorage.setItem('lw-rg',JSON.stringify(rgSt));localStorage.setItem('lw-rg-ex',JSON.stringify(rgEx));localStorage.setItem('lw-rg-log',JSON.stringify(rgLog))}catch(e){}};
+let rgSt=rgLoad('lw-rg')||{},rgEx=rgLoad('lw-rg-ex'),rgLog=rgLoad('lw-rg-log'),rgDel=rgLoad('lw-rg-del');if(!Array.isArray(rgEx))rgEx=[];if(!rgLog||typeof rgLog!=='object'||Array.isArray(rgLog))rgLog={};if(!rgDel||typeof rgDel!=='object'||Array.isArray(rgDel))rgDel={};
+rgEx.forEach(x=>{if(!x.u)x.u=1});
+const rgSaveLocal=()=>{try{localStorage.setItem('lw-rg',JSON.stringify(rgSt));localStorage.setItem('lw-rg-ex',JSON.stringify(rgEx));localStorage.setItem('lw-rg-log',JSON.stringify(rgLog));localStorage.setItem('lw-rg-del',JSON.stringify(rgDel))}catch(e){}};
+const rgSave=()=>{rgSaveLocal();rgPush()};
+
+/* ---- синхронізація реєстру із сервером (Google Apps Script): однакові дані на всіх пристроях ---- */
+function rgMerge(a,b){
+  a=a||{};b=b||{};
+  const out={st:{},ex:[],log:{},del:{}};
+  const del=Object.assign({},a.del||{});
+  Object.keys(b.del||{}).forEach(k=>{del[k]=Math.max(del[k]||0,b.del[k]||0)});
+  out.del=del;
+  [a.st||{},b.st||{}].forEach(src=>Object.keys(src).forEach(k=>{
+    const c=out.st[k];if(!c||((src[k]&&src[k]._u)||0)>(c._u||0))out.st[k]=src[k];
+  }));
+  const m={};
+  [a.ex||[],b.ex||[]].forEach(L=>L.forEach(x=>{if(!x||!x.id)return;const c=m[x.id];if(!c||(x.u||0)>(c.u||0))m[x.id]=x}));
+  Object.keys(m).forEach(id=>{if(!(del[id]>=(m[id].u||0)))out.ex.push(m[id])});
+  const keys={};Object.keys(a.log||{}).concat(Object.keys(b.log||{})).forEach(k=>{keys[k]=1});
+  Object.keys(keys).forEach(k=>{
+    if(del[k])return;
+    const seen={},L=[];
+    (a.log&&a.log[k]||[]).concat(b.log&&b.log[k]||[]).forEach(e=>{
+      const sig=[e.t,e.k,e.f,e.o,e.n,e.a].join('|');
+      if(!seen[sig]){seen[sig]=1;L.push(e)}
+    });
+    L.sort((x,y)=>x.t-y.t);
+    out.log[k]=L.slice(-300);
+  });
+  return out;
+}
+const rgState=()=>({st:rgSt,ex:rgEx,log:rgLog,del:rgDel});
+function rgApply(s){
+  rgSt=s.st||{};rgEx=Array.isArray(s.ex)?s.ex:[];rgLog=s.log||{};rgDel=s.del||{};
+  rgSaveLocal();
+}
+let rgSyncT=null,rgSyncing=false,rgDirty=false;
+function rgPush(){if(role!=='advocate')return;clearTimeout(rgSyncT);rgSyncT=setTimeout(rgSync,700)}
+async function rgSync(){
+  if(rgSyncing){rgDirty=true;return}
+  const token=store.get(KT);if(!token||role!=='advocate')return;
+  rgSyncing=true;rgDirty=false;
+  try{
+    const r=await api({action:'registry_sync',token:token,state:rgState()},30000);
+    if(r&&r.ok&&r.state){
+      rgApply(rgMerge(rgState(),r.state));
+      renderRegistry();
+      if(rghEl.classList.contains('on')){renderHist()}
+    }
+  }catch(e){}
+  finally{rgSyncing=false;if(rgDirty)rgPush()}
+}
+setInterval(()=>{if(role==='advocate'&&!document.hidden)rgSync()},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role==='advocate')rgSync()});
 let rgFilter='all';
 const rgBody=$('#rg-body'),rgQ=$('#rg-q');
 const rgCur=x=>Math.min(Math.max(x.stage|0,0),MS.length-1);
@@ -1889,7 +1941,7 @@ function rgSet(key,p){
     });
   }
   const x=rgEx.find(e=>e.id===key);
-  if(x)Object.assign(x,p);else rgSt[key]=Object.assign({},rgSt[key],p);
+  if(x)Object.assign(x,p,{u:Date.now()});else rgSt[key]=Object.assign({},rgSt[key],p,{_u:Date.now()});
   rgSave();
 }
 
@@ -1931,7 +1983,7 @@ rghEl.addEventListener('click',e=>{
   const w=e.target.closest('[data-rgh-w]');if(w){rgSet(rghKey,{who:w.dataset.rghW});renderHist();renderRegistry();return}
   const s=e.target.closest('[data-rg-seg]');if(s){rgSet(rghKey,{stage:+s.dataset.rgSeg});renderHist();renderRegistry();return}
   if(e.target.closest('[data-rgh-edit]')){const k=rghKey;mClose(rghEl);openRgModal(k);return}
-  if(e.target.closest('[data-rgh-del]')&&confirm('Видалити запис з реєстру?')){const k=rghKey;rgEx=rgEx.filter(x=>x.id!==k);delete rgLog[k];rgSave();mClose(rghEl);renderRegistry()}
+  if(e.target.closest('[data-rgh-del]')&&confirm('Видалити запис з реєстру?')){const k=rghKey;rgEx=rgEx.filter(x=>x.id!==k);delete rgLog[k];rgDel[k]=Date.now();rgSave();mClose(rghEl);renderRegistry()}
 });
 rghEl.addEventListener('change',e=>{
   const m={'rgh-due':'due','rgh-rem':'remind','rgh-wait':'wait'}[e.target.id];
@@ -2041,7 +2093,7 @@ rgBody.addEventListener('click',e=>{
   const ed=e.target.closest('[data-rg-edit]');
   if(ed){openRgModal(ed.dataset.rgEdit);return}
   const dl=e.target.closest('[data-rg-del]');
-  if(dl){if(confirm('Видалити запис з реєстру?')){const did=dl.dataset.rgDel;rgEx=rgEx.filter(x=>x.id!==did);delete rgLog[did];rgSave();renderRegistry()}}
+  if(dl){if(confirm('Видалити запис з реєстру?')){const did=dl.dataset.rgDel;rgEx=rgEx.filter(x=>x.id!==did);delete rgLog[did];rgDel[did]=Date.now();rgSave();renderRegistry()}}
 });
 rgBody.addEventListener('focusout',e=>{
   const f=e.target.closest('[data-rg-f]');
@@ -2095,7 +2147,7 @@ rgmForm.addEventListener('submit',e=>{
   if(!client&&!title){rgmErr.textContent='Вкажіть клієнта або суть.';$('#rgm-client').focus();return}
   const st=+$('#rgm-stage').value;let stt=$('#rgm-stage-text').value.trim();if(stt===MS[st])stt='';
   const o={id:rgmEdit||'M'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),client:client,title:title,
-    type:$('#rgm-type').value.trim(),stage:st,stageText:stt,who:$('#rgm-who').value,wait:$('#rgm-wait').value.trim(),remind:$('#rgm-remind').value,due:$('#rgm-due').value,nc:$('#rgm-nc').checked};
+    type:$('#rgm-type').value.trim(),stage:st,stageText:stt,who:$('#rgm-who').value,wait:$('#rgm-wait').value.trim(),remind:$('#rgm-remind').value,due:$('#rgm-due').value,nc:$('#rgm-nc').checked,u:Date.now()};
   const i=rgEx.findIndex(x=>x.id===rgmEdit);
   if(rgmEdit&&i>=0){rgDiff(rgEx[i],o);rgEx[i]=o}else{rgEx.push(o);rgAdd(o.id,'new',{a:'Запис створено'})}
   rgSave();rgFilter='all';mClose(rgmEl);renderRegistry();
@@ -2188,11 +2240,12 @@ async function loadData(){const token=store.get(KT);if(!token){logout();return}
 const my=++reqId;setSync('Оновлення…');
 try{const r=await api({action:'cabinet_data',token:token});if(my!==reqId)return;
 if(!r.ok){if(r.auth===false){logout();return}throw new Error(r.error||'error')}
-DATA=r.data;lastLoad=Date.now();sess.set(KC,JSON.stringify({role:role,t:lastLoad,data:DATA}));renderAll();setSync('Оновлено о '+hhmm(lastLoad))}
+DATA=r.data;lastLoad=Date.now();sess.set(KC,JSON.stringify({role:role,t:lastLoad,data:DATA}));renderAll();setSync('Оновлено о '+hhmm(lastLoad));if(role==='advocate')rgSync()}
 catch(e){if(my===reqId)showLoadErr()}}
 function openCabinet(rl){role=rl;const c=readCache(rl);
 if(c){DATA=c.data;lastLoad=c.t;renderAll();setSync('Дані від '+hhmm(c.t))}else{DATA=null;skeleton()}
-if(!c||Date.now()-c.t>3e4)loadData()}
+if(!c||Date.now()-c.t>3e4)loadData();
+if(rl==='advocate')rgSync()}
 $('#cl-pick').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;curCase=+b.dataset.ci;renderClient()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-refresh]')&&role){if(!DATA)skeleton();loadData()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role&&Date.now()-lastLoad>6e4)loadData()});
