@@ -415,6 +415,52 @@ html[data-theme=dark] body::before{background:url("data:image/svg+xml,%3Csvg xml
   #tk-hint:not([hidden]){display:block}
 }
 
+
+/* === v2: 3 колонки, чисті лінії, мобільна навігація === */
+#tk-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1180px){#tk-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tkch{white-space:nowrap}
+.tkcol[data-col]{border-top:1px solid var(--line);padding-top:26px}
+.tkcol.over[data-col]{border-color:var(--acc)}
+.tkcol::before{top:11px;left:16px;right:16px;height:3px;border-radius:3px}
+.tkc{border-left:1px solid var(--line)}
+.tkc.late{border-color:color-mix(in srgb,#c2492b 55%,var(--line))}
+.rgc{position:relative;padding-left:24px;border-left-width:1px}
+.rgc::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:transparent}
+.rgc.late::before{background:#c2492b}.rgc.today::before{background:var(--amb)}
+.rgc.late,.rgc.today{border-left-color:var(--line)}
+.rg-seg{display:flex;gap:3px;width:100%}
+.rg-seg i,.rgc-s .rg-seg i{flex:1;width:auto;height:6px;border-radius:3px}
+.rgc-s{width:150px}
+#adv-bnav{display:none;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--bg) 97%,transparent);box-shadow:0 18px 44px -14px rgba(0,0,0,.4)}
+#adv-bnav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:0;border-radius:16px;background:none;color:var(--mut);font:700 10px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .25s,color .25s}
+#adv-bnav button.on{background:var(--acc);color:var(--invt)}
+#adv-bnav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){
+html[data-view=advocate] #adv-bnav{display:grid}
+html[data-view=advocate] .lw-toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#adv-tab-cases,#adv-tab-clients,#adv-tab-tasks,#adv-tab-registry{display:none}
+.dh{flex-wrap:nowrap!important;align-items:center!important;min-height:0;gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;background:var(--bg)!important}
+.dh.wrap{padding-inline:16px}
+.dh>.flex{flex-wrap:nowrap!important;gap:8px!important}
+.dh .serif{letter-spacing:.18em!important;font-size:13px!important}
+.dh [data-refresh],.dh [data-logout]{font-size:0;width:40px;padding:0}
+.dh [data-refresh]::before,.dh [data-logout]::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.dh [data-refresh]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-3-6.7M21 4v5h-5'/%3E%3C/svg%3E")}
+.dh [data-logout]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E")}
+#view-advocate>.wrap,#view-client>.wrap{padding-top:20px!important;padding-bottom:120px!important}
+#adv-q,#tk-q,#rg-q{max-width:none!important}
+.rg-top{width:100%}.rg-top input{flex:1;min-width:0}
+#tk-f,#rg-f,#adv-f{flex-wrap:nowrap!important;overflow-x:auto;width:calc(100% + 48px);margin-inline:-24px;padding-inline:24px;scrollbar-width:none}
+#tk-f::-webkit-scrollbar,#rg-f::-webkit-scrollbar,#adv-f::-webkit-scrollbar{display:none}
+#tk-f .fc,#rg-f .fc,#adv-f .fc{flex:none;white-space:nowrap}
+}
+@media(max-width:760px){
+.rgc{display:grid;grid-template-columns:62px 1fr;gap:10px 14px;padding:14px 14px 14px 22px;align-items:start}
+.rgc-d{width:auto}
+.rgc-s{grid-column:1/-1;width:100%}
+.rgc .rg-who{grid-column:1/-1;justify-self:stretch;text-align:center;min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -684,6 +730,12 @@ html[data-theme=dark] body::before{background:url("data:image/svg+xml,%3Csvg xml
   </div>
 </div>
 
+<nav id="adv-bnav" aria-label="Розділи кабінету">
+<button type="button" class="on" data-t="cases" onclick="switchAdvTab('cases')"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM9 7V4h6v3"/></svg>Справи</button>
+<button type="button" data-t="clients" onclick="switchAdvTab('clients')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.3c1.8.8 3 2.6 3 4.7"/></svg>Клієнти</button>
+<button type="button" data-t="tasks" onclick="switchAdvTab('tasks')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Завдання</button>
+<button type="button" data-t="registry" onclick="switchAdvTab('registry')"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Реєстр</button>
+</nav>
 <div id="view-client" aria-label="Кабінет довірителя">
   <header class="dh wrap">
     <div class="flex items-center gap-3">
@@ -1236,6 +1288,7 @@ window.switchAdvTab=function(tab){
     $(x[1]).style.display=x[0]===tab?'block':'none';
     $(x[2]).classList.toggle('on',x[0]===tab);
   });
+  $$('#adv-bnav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));toTop();
   if(tab==='clients')renderClients();
   if(tab==='tasks')renderTasks();
   if(tab==='registry')renderRegistry();
@@ -1490,11 +1543,11 @@ const tkRel=t=>tkRelD(t.deadline,t.done);
 const TK_STATUSES=['Нове','В роботі','На перевірці','Виконано'];
 const tkIsDone=st=>/викон|закрит|done/i.test(String(st||''));
 const tkStKey=st=>{const n=normName(st);return n==='в роботі'?'prog':n==='на перевірці'?'review':n==='виконано'?'done':'new'};
-const TK_COLS=[['new','Нове','Нове'],['prog','В роботі','В роботі'],['review','Чекаємо відповідь','На перевірці'],['done','Виконано','Виконано']];
+const TK_COLS=[['new','Нове','Нове'],['prog','В роботі','В роботі'],['done','Виконано','Виконано']];
 const TK_WAIT=[['client','Чекаємо клієнта'],['organ','Чекаємо орган'],['court','Чекаємо суд']];
 let tkWait={};try{tkWait=JSON.parse(localStorage.getItem('lw-tk-wait')||'{}')||{}}catch(e){tkWait={}}
 function tkSaveWait(){try{localStorage.setItem('lw-tk-wait',JSON.stringify(tkWait))}catch(e){}}
-const tkColKey=t=>t.done?'done':({prog:'prog',review:'review'}[tkStKey(t.status)]||'new');
+const tkColKey=t=>t.done?'done':(tkStKey(t.status)==='new'?'new':'prog');
 const tkInit=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join('')||'?';
 function tkMeta(t){
   let cat='',cli='';
@@ -1577,7 +1630,7 @@ function tkCard(t){
     '<div class="tkc-t"><b>'+esc(head)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div></div>'+
     (m.desc&&!plat?'<p class="tkc-d">'+esc(m.desc)+'</p>':'')+
     '<div class="tkc-f"><span class="tkc-dl'+(od?' late':'')+'">'+dl+'</span>'+
-    '<span class="tkc-mv">'+(i>0?'<button type="button" data-tk-mv="'+id+'" data-dir="-1" aria-label="Назад: '+TK_COLS[i-1][1]+'">←</button>':'')+(i<3?'<button type="button" data-tk-mv="'+id+'" data-dir="1" aria-label="Далі: '+TK_COLS[i+1][1]+'">→</button>':'')+'</span>'+
+    '<span class="tkc-mv">'+(i>0?'<button type="button" data-tk-mv="'+id+'" data-dir="-1" aria-label="Назад: '+TK_COLS[i-1][1]+'">←</button>':'')+(i<TK_COLS.length-1?'<button type="button" data-tk-mv="'+id+'" data-dir="1" aria-label="Далі: '+TK_COLS[i+1][1]+'">→</button>':'')+'</span>'+
     '<span class="tkc-av" title="'+esc(dash(t.assignee))+'">'+esc(tkInit(t.assignee))+'</span></div></div>';
 }
 function grpCard(g){
@@ -1837,7 +1890,7 @@ tkForm.addEventListener('submit',async e=>{
       DATA.tasks=Array.isArray(r.tasks)?r.tasks:(DATA.tasks||[]).concat([{id:r.id||'',title:title,description:description,assignee:assignee,creator:'',deadline:deadline,priority:priority,status:'Нове',done:false,createdAt:''}]);
       TASKS=DATA.tasks;
       sess.set(KC,JSON.stringify({role:role,t:lastLoad||Date.now(),data:DATA}));
-      if(tkFilter==='month')tkFilter='all';
+      rgSyncTasks();if(tkFilter==='month')tkFilter='all';
       renderTasks();mClose(tkEl);
       toast(r.tg===false?'Завдання збережено в таблиці, але в Telegram не надіслано':'Завдання створено та надіслано в Telegram');
     }else{
@@ -2046,6 +2099,22 @@ function rgItems(){
   return a.concat(b);
 }
 const rgEd=()=>'';
+function rgSyncTasks(){
+  let ch=false;
+  (TASKS||[]).forEach(t=>{
+    if(!t||!t.id)return;
+    const id='TK-'+t.id,x=rgEx.find(e=>e.id===id);
+    if(x){
+      if(t.done&&rgCur(x)<MS.length-1){const o=MS[rgCur(x)];x.stage=MS.length-1;x.u=Date.now();rgAdd(id,'chg',{f:'Прогрес',o:o,n:MS[MS.length-1]});ch=true}
+      return;
+    }
+    if(t.done||rgDel[id])return;
+    const m=tkMeta(t);if(m.cat!=='firm')return;
+    rgEx.push({id:id,client:m.client,title:m.title,type:'Завдання',stage:0,stageText:'',who:tkWait[t.id]||'we',wait:'',remind:t.deadline||'',due:'',nc:false,u:Date.now()});
+    rgAdd(id,'new',{a:'Створено із завдання '+t.id});ch=true;
+  });
+  if(ch)rgSave();
+}
 const RG_MON=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'],RG_WD=['нд','пн','вт','ср','чт','пт','сб'];
 const rgDate=it=>it.due&&it.remind?(it.due<it.remind?it.due:it.remind):(it.due||it.remind||'');
 const RG_GRP=[['late','Прострочено',n=>n<0],['today','Сьогодні',n=>n===0],['week','Цього тижня',n=>n>0&&n<=7],['later','Пізніше',n=>n>7]];
@@ -2064,7 +2133,7 @@ function rgCard(it){
     '<button type="button" class="rg-who" data-w="'+it.who+'" data-rg-who="'+k+'" title="Обрати, чий хід">'+w[1]+'</button><span class="rgc-go">›</span></div>';
 }
 function renderRegistry(){
-  if(!rgBody||!DATA)return;
+  if(!rgBody||!DATA)return;rgSyncTasks();
   const q=(rgQ.value||'').trim().toLowerCase();
   const all=rgItems();
   $$('#rg-f .fc').forEach(b=>{
