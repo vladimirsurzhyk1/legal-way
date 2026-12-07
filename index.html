@@ -784,12 +784,16 @@ html[data-view=advocate] #adv-tbar,html[data-view=client] #adv-tbar{display:flex
 <button type="button" data-t="registry" onclick="switchAdvTab('registry')"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Реєстр</button>
 </nav>
 <div id="view-client" role="region" aria-label="Кабінет довірителя">
+  <div id="cl-viewas" role="status" style="display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--amb);color:#111;font-size:13px;text-align:center">
+    <span>Режим перегляду: ви дивитесь кабінет клієнта <b id="cl-viewas-name"></b>. Питання від його імені не надсилаються.</span>
+    <button type="button" class="btn-o" data-exit-viewas style="height:34px;background:#111;color:#fff;border-color:#111">← До кабінету адвоката</button>
+  </div>
   <header class="dh wrap">
     <div class="flex items-center gap-3">
       <img width="500" height="600" decoding="async" src="logo-clean.png" alt="Legal Way" class="h-8 w-auto lg-l"><img width="500" height="600" decoding="async" src="logo-white.png" alt="Legal Way" class="h-8 w-auto lg-d">
       <div class="leading-tight"><div class="serif font-bold tracking-[.25em] uppercase text-sm">Legal Way</div><div class="lbl faint" style="font-size:9px">Кабінет довірителя</div></div>
     </div>
-    <div class="flex items-center gap-3 flex-wrap"><button class="tg hv" aria-label="Змінити тему"><i></i></button><button class="btn-o hv" type="button" data-refresh>Оновити</button><button class="btn-o hv" type="button" data-logout>Вийти з кабінету</button></div>
+    <div class="flex items-center gap-3 flex-wrap"><button class="tg hv" aria-label="Змінити тему"><i></i></button><button class="btn-o hv" type="button" data-refresh>Оновити</button><button class="btn-o hv" type="button" id="cl-exit-va" data-exit-viewas style="display:none">← До кабінету адвоката</button><button class="btn-o hv" type="button" data-logout>Вийти з кабінету</button></div>
   </header>
   <div class="wrap pt-14 pb-28 space-y-10">
     <div class="rv space-y-4"><span class="lbl acc">[ Особистий кабінет ]</span><h1 class="serif text-4xl md:text-5xl font-medium leading-tight">Ваша справа</h1>
@@ -1477,6 +1481,7 @@ function renderClients(){
         ${cl.phone?`<a href="tel:${esc(cl.phone)}" class="btn-o hv flex-1 text-center" style="font-size:10px">Подзвонити</a>`:''}
         ${phoneClean?`<a href="${tgLink}" target="_blank" rel="noopener noreferrer" class="btn-o hv flex-1 text-center" style="font-size:10px;color:var(--sky)">Telegram</a>`:''}
       </div>
+      <button type="button" class="btn-o hv w-full" data-viewas="${i}">Відкрити кабінет клієнта</button>
       ${cl.contractUrl?'<div>'+dlBtnHtml(cl)+'</div>':''}
       <div class="text-[11px] faint">Натисніть на картку, щоб побачити всі дані</div>
     </div>`;
@@ -1505,6 +1510,7 @@ function openClientModal(i){
   $('#cm-body').innerHTML=
     '<div>'+fields.map(f=>rowHtml(f[0],f[1])).join('')+'</div>'+
     '<div><div class="lbl acc mb-3" style="font-size:10px">Справи клієнта ('+mine.length+')</div>'+(mine.length?mine.map(caseBlock).join(''):'<div class="faint text-sm">Справ у реєстрі не знайдено</div>')+'</div>'+
+    '<div><button type="button" class="btn-o hv w-full" data-viewas="'+i+'">Відкрити кабінет клієнта</button></div>'+
     (cl.contractUrl?'<div>'+dlBtnHtml(cl)+'</div>':'')+
     '<div class="flex gap-2">'+
       (cl.phone?`<a href="tel:${esc(cl.phone)}" class="btn-o hv flex-1 text-center" style="font-size:10px">Подзвонити</a>`:'')+
@@ -1517,6 +1523,48 @@ const clGrid=$('#adv-clients-grid');
 clGrid.addEventListener('click',e=>{if(e.target.closest('a,button'))return;const c=e.target.closest('[data-cl]');if(c)openClientModal(+c.dataset.cl)});
 clGrid.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('[data-cl]');if(c&&e.target===c){e.preventDefault();openClientModal(+c.dataset.cl)}});
 cmEl.addEventListener('click',e=>{if(e.target.closest('[data-cm-close]'))mClose(cmEl)});
+
+/* ---- адвокат відкриває кабінет клієнта (без пароля клієнта) ---- */
+const KVA='lw_viewas',KBK='lw_adv_bk';
+let viewAsBusy=false;
+async function openAsClient(i){
+  if(viewAsBusy)return;
+  const cl=CLIENTS[i],advTok=store.get(KT);
+  if(!cl||!cl.id||!advTok||role!=='advocate')return;
+  viewAsBusy=true;toast('Відкриваю кабінет клієнта…');
+  try{
+    const r=await api({action:'client_view_as',token:advTok,clientId:cl.id},25000);
+    if(r&&r.ok&&r.token){
+      const ph=String(cl.phone||'').replace(/\D/g,'');
+      sess.set(KBK,advTok);sess.set(KVA,r.clientName||cl.name||'клієнта');
+      store.set(KR,'client');store.set(KT,r.token);store.set(KP,ph.length>=9?'380'+ph.slice(-9):'');
+      curCase=0;sess.set(KC,JSON.stringify({role:'client',t:Date.now(),data:r.data}));
+      if(cmEl.classList.contains('on'))mClose(cmEl);
+      show('client');
+    }else{
+      if(r&&r.auth===false){logout();return}
+      toast((r&&r.error)||'Не вдалося відкрити кабінет клієнта.');
+    }
+  }catch(x){toast('Помилка зв’язку із сервером.')}
+  finally{viewAsBusy=false}
+}
+function exitViewAs(){
+  const advTok=sess.get(KBK),vTok=store.get(KT);
+  if(vTok)api({action:'cabinet_logout',token:vTok},8000).catch(()=>{});
+  sess.del(KVA);sess.del(KBK);
+  if(!advTok){logout();return}
+  store.set(KR,'advocate');store.set(KT,advTok);store.del(KP);sess.del(KC);curCase=0;DATA=null;
+  show('advocate');
+}
+function syncViewAs(){
+  const va=sess.get(KVA),on=va!==null&&va!==undefined,b=$('#cl-viewas'),x=$('#cl-exit-va');
+  if(b){b.style.display=on?'flex':'none';const n=$('#cl-viewas-name');if(n)n.textContent=on?va:''}
+  if(x)x.style.display=on?'':'none';
+}
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-viewas]');if(v){e.preventDefault();openAsClient(+v.dataset.viewas);return}
+  if(e.target.closest('[data-exit-viewas]'))exitViewAs();
+});
 addEventListener('keydown',e=>{if(e.key==='Escape')[dmEl,cmEl].forEach(m=>{if(m.classList.contains('on'))mClose(m)})});
 
 if(advQ) advQ.addEventListener('input',renderAdv);
@@ -2307,7 +2355,7 @@ function legacyStages(c){
 }
 const EV_LBL={hearing:'Засідання',doc:'Документ',task:'Завдання'};
 
-function renderClient(){$('#cl-phone').textContent=showPhone(store.get(KP));
+function renderClient(){syncViewAs();$('#cl-phone').textContent=showPhone(store.get(KP));
 const L=(DATA&&DATA.cases)||[];if(curCase>=L.length)curCase=0;const c=L[curCase];
 const pick=$('#cl-pick');pick.style.display=L.length>1?'flex':'none';
 pick.innerHTML=L.length>1?L.map((x,i)=>`<button type="button" class="fc${i===curCase?' on':''}" data-ci="${i}">${esc(dash(x.num))}</button>`).join(''):'';
@@ -2416,7 +2464,7 @@ function openM(){
 }
 function closeM(){lm.classList.remove('on');lm.setAttribute('inert','');lm.setAttribute('aria-hidden','true');if(lenis)lenis.start();le.textContent='';pw.value='';if(lastF&&lastF.focus)lastF.focus()}
 function err(m){le.textContent=m;lf.classList.remove('shake');void lf.offsetWidth;lf.classList.add('shake')}
-function enter(r,v){store.set(KR,r.role);store.set(KT,r.token);curCase=0;
+function enter(r,v){sess.del('lw_viewas');sess.del('lw_adv_bk');store.set(KR,r.role);store.set(KT,r.token);curCase=0;
 if(r.role==='client')store.set(KP,v);else store.del(KP);
 sess.set(KC,JSON.stringify({role:r.role,t:Date.now(),data:r.data}));closeM();show(r.role)}
 function failed(){fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}}
@@ -2491,8 +2539,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ask-modal').classList.co
 $('#lg-open').addEventListener('click',openM);
 $$('[data-close]').forEach(b=>b.addEventListener('click',closeM));
 addEventListener('keydown',e=>{if(!lm.classList.contains('on'))return;if(e.key==='Escape')closeM()});
-function logout(){['lw-rg','lw-rg-ex','lw-rg-log','lw-rg-del','lw-tk-wait'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});rgSt={};rgEx=[];rgLog={};rgDel={};tkWait={};const tk=store.get(KT);store.del(KR);store.del(KP);store.del(KT);sess.del(KC);DATA=null;role=null;reqId++;
+function logout(){['lw-rg','lw-rg-ex','lw-rg-log','lw-rg-del','lw-tk-wait'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});rgSt={};rgEx=[];rgLog={};rgDel={};tkWait={};const tk=store.get(KT),bk=sess.get('lw_adv_bk');store.del(KR);store.del(KP);store.del(KT);sess.del(KC);sess.del('lw_viewas');sess.del('lw_adv_bk');DATA=null;role=null;reqId++;
 if(tk)api({action:'cabinet_logout',token:tk},8000).catch(()=>{});
+if(bk&&bk!==tk)api({action:'cabinet_logout',token:bk},8000).catch(()=>{});
 html.dataset.view='public';toTop();requestAnimationFrame(settle)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-logout]'))logout()});
 {const r0=store.get(KR);if((r0==='advocate'||r0==='client')&&store.get(KT)){html.dataset.view=r0;openCabinet(r0)}else{store.del(KR);store.del(KT);html.dataset.view='public'}}
