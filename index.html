@@ -63,7 +63,7 @@ input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--gl
 .lg-d{display:none}html[data-theme=dark] .lg-d{display:block}html[data-theme=dark] .lg-l{display:none}
 .hero-peg{position:absolute;right:-22vw;top:50%;transform:translateY(-50%);height:50vh;opacity:.22;aspect-ratio:500/600;z-index:1;pointer-events:none}
 .hero-peg canvas{width:100%;height:100%;display:block}
-@media(min-width:1024px){.hero-peg{position:relative;right:auto;top:auto;transform:none;opacity:1;height:clamp(380px,68vh,660px);justify-self:center}}
+@media(min-width:1024px){.hero-peg{position:relative;right:auto;top:auto;transform:none;opacity:1;height:clamp(320px,56vh,560px);justify-self:center}}
 .tg{width:52px;height:28px;border-radius:99px;border:1px solid var(--line);background:var(--c1);position:relative;flex:none}
 .tg i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--inv);transition:transform .5s cubic-bezier(.16,1,.3,1)}
 html[data-theme=dark] .tg i{transform:translateX(24px)}
@@ -528,6 +528,23 @@ section#lawyer,section#contact{min-height:0}
 .lw-skip{position:fixed;left:16px;top:-60px;z-index:300;padding:10px 16px;border-radius:10px;background:var(--inv);color:var(--invt);font-weight:600;font-size:13px;transition:top .2s}
 .lw-skip:focus{top:calc(12px + env(safe-area-inset-top,0px))}
 @media(max-width:768px),(prefers-reduced-motion:reduce){.grain{display:none}.glass{backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* --- v3: polish, performance, smooth scroll --- */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{caret-color:transparent}
+input,textarea{caret-color:var(--acc)}
+.serif,.serif *,h1,h1 *,h2,h3,.lbl,.chip{-webkit-user-select:none;user-select:none}
+.glass{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lm-card.glass{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.btn{will-change:auto}
+.fu{transform:translateY(24px)}
+section#pricing{padding-block:clamp(56px,7vw,96px)}
+#practices .acd{display:flex;flex-direction:column}
+#practices .acd-h{flex:none}
+#pricing .text-5xl{font-size:clamp(2.5rem,4.4vw,3.75rem);line-height:1.1}
+#h1 .sh{padding-bottom:.06em}
+
 </style>
 </head>
 <body><a class="lw-skip" href="#hero">Перейти до змісту</a>
@@ -563,9 +580,9 @@ section#lawyer,section#contact{min-height:0}
 <main>
 <section id="hero" class="relative min-h-screen flex flex-col justify-center wrap pt-28 pb-16 overflow-hidden">
   <div class="relative w-full grid lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
-  <div class="max-w-2xl space-y-8 relative z-10">
+  <div class="max-w-3xl space-y-8 relative z-10">
     <span class="lbl inline-block px-4 py-2 rounded-2xl border hv" style="border-color:var(--line);background:var(--c1);letter-spacing:.14em;line-height:1.7;max-width:min(100%,560px)" data-i18n="hero_addr">ТОВ «МІЖНАРОДНА ЮРИДИЧНА КОМПАНІЯ «ЛІГАЛ ВЕЙ»</span>
-    <h1 class="serif text-5xl md:text-7xl leading-[1.05] tracking-tight" id="h1">
+    <h1 class="serif leading-[1.02] tracking-tight" id="h1" style="font-size:clamp(3.75rem,8.6vw,8.25rem)">
       <span class="block font-medium" data-i18n="h1_1">Точність.</span><span class="block font-bold sh" data-i18n="h1_2">Чесність.</span><span class="block font-medium" data-i18n="h1_3">Результат.</span>
     </h1>
     <p class="text-base md:text-lg font-light max-w-lg leading-relaxed mut" data-i18n="hero_desc">Захист бізнесу, інтелектуальної власності та майна: від безкоштовної консультації до рішення суду.</p>
@@ -585,9 +602,9 @@ section#lawyer,section#contact{min-height:0}
 
 <section id="practices" class="wrap py-32">
   <div class="space-y-16">
-    <div class="fu"><span class="lbl amb">[ 01 / Напрямки практики ]</span>
+    <div class="fu"><span class="lbl acc">[ 01 / Напрямки практики ]</span>
       <h2 class="serif text-4xl md:text-5xl font-medium mt-4 leading-tight">Ключові юридичні практики</h2></div>
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
       <article class="acd glass hv p-8 md:p-10 fu">
         <button class="acd-h" id="ah1" aria-expanded="false" aria-controls="ap1"><span><span class="block text-xs faint font-mono mb-3">[ 01 ]</span><span class="block text-xl font-semibold">Бізнес та корпоративне право</span><span class="block text-sm leading-relaxed mut mt-3">Абонентське обслуговування, реєстрація й реорганізація компаній, договори, спори та податки.</span></span><span class="acd-ic" aria-hidden="true">+</span></button>
         <div class="acd-p" id="ap1" role="region" aria-labelledby="ah1"><div><div class="pt-8 mt-8 border-t space-y-7" style="border-color:var(--line)">
@@ -641,7 +658,7 @@ section#lawyer,section#contact{min-height:0}
 
 <section id="platform" class="wrap py-32">
   <div class="space-y-14">
-    <div class="fu max-w-2xl space-y-4"><span class="lbl sky">[ 03 / LegalTech платформа ]</span>
+    <div class="fu max-w-2xl space-y-4"><span class="lbl acc">[ 03 / LegalTech платформа ]</span>
       <h2 class="serif text-4xl md:text-5xl font-medium leading-tight">Ваші справи - у реальному часі</h2>
       <p class="text-sm leading-relaxed mut">Ми працюємо в цифровому середовищі: статуси справ, документи та терміни зібрані в одному місці, а важливі події надходять вам у месенджер.</p></div>
     <div class="grid md:grid-cols-[1.3fr_1fr] gap-6">
@@ -668,7 +685,7 @@ section#lawyer,section#contact{min-height:0}
       <h2 class="serif text-3xl md:text-4xl font-medium mt-4">Липко Олег Юрійович</h2>
       <p class="text-sm faint mt-2">Керуючий адвокат • Директор ТОВ «МЮК «ЛІГАЛ ВЕЙ»</p></div>
     <p class="text-sm leading-loose mut">Свідоцтво про право на заняття адвокатською діяльністю: <strong style="color:var(--fg)">серія ЗР №21/2301</strong>.<br>Понад 15 років практики у сфері бізнесу, інтелектуальної власності та захисту права власності.</p>
-    <div class="grid md:grid-cols-2 gap-6 pt-8 border-t" style="border-color:var(--line)"><p class="serif text-lg leading-relaxed">Сприяємо процвітанню суспільства та бізнесу, надаючи висококваліфіковану юридичну підтримку на національному та міжнародному рівнях.</p><p class="text-sm leading-loose mut">Ми надаємо безкоштовні консультації, щоб фізичні й юридичні особи краще розуміли свої права та користувалися ними без втрати найціннішого ресурсу - часу. Застосовуємо сучасні технології, які роблять юридичний супровід ефективнішим і доступнішим.</p></div>
+    <div class="pt-8 border-t" style="border-color:var(--line)"><p class="serif text-2xl md:text-3xl leading-snug max-w-3xl">Сприяємо процвітанню суспільства та бізнесу, надаючи висококваліфіковану юридичну підтримку на національному та міжнародному рівнях.</p></div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t text-center" style="border-color:var(--line)">
       <div><div class="serif text-3xl md:text-4xl acc"><span class="cnt" data-n="15">0</span>+</div><div class="lbl faint mt-2" style="font-size:9px">Років практики</div></div>
       <div><div class="serif text-3xl md:text-4xl acc"><span class="cnt" data-n="500">0</span>+</div><div class="lbl faint mt-2" style="font-size:9px">Вирішених справ</div></div>
@@ -692,7 +709,7 @@ section#lawyer,section#contact{min-height:0}
 
 <section id="contact" class="min-h-screen flex flex-col justify-center wrap py-32">
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-    <div class="glass hv p-8 md:p-10 space-y-6 fu"><span class="lbl sky">[ 06 / Зв’язок ]</span>
+    <div class="glass hv p-8 md:p-10 space-y-6 fu"><span class="lbl acc">[ 06 / Зв’язок ]</span>
       <h2 class="serif text-3xl font-medium">Конфіденційна розмова</h2>
       <p class="text-sm leading-relaxed mut">Залиште контактні дані для попередньої оцінки вашого питання керуючим адвокатом. Адвокатська таємниця гарантується законом.</p>
       <div class="space-y-3 text-xs pt-4">
@@ -1438,16 +1455,16 @@ function fmtPhone(v){
 }
 const showPhone=v=>v?fmtPhone(v):'-';
 
-let lenis=null;if(!RM&&window.Lenis&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({lerp:.085});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+let lenis=null;if(!RM&&window.Lenis&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({lerp:.1,wheelMultiplier:.9});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(t){e.preventDefault();lenis.scrollTo(t,{duration:1.6})}}))}
 
 let W,H;function rs(){W=innerWidth;H=innerHeight;layout()}
 
 const host=$('#pegasus'),lc=host.querySelector('canvas'),lx=lc.getContext('2d'),tmp=document.createElement('canvas'),tx=tmp.getContext('2d');
-const img=new Image();let ready=false,box,LW=0,LH=0,dpr=1,side=null;const MOB=matchMedia('(max-width:768px),(pointer:coarse)').matches;const DEPTH=MOB?8:14;
+const img=new Image();let ready=false,box,LW=0,LH=0,dpr=1,side=null;const MOB=matchMedia('(max-width:768px),(pointer:coarse)').matches;const DEPTH=MOB?8:10;
 function tint(color){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);return c}
 function rebuild(){if(ready)side=tint(theme()==='dark'?'#6b7280':'#8a909b')}
-function layout(){if(!ready)return;const r=host.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,MOB?1.5:2);LW=Math.max(1,Math.round(r.width*dpr));LH=Math.max(1,Math.round(r.height*dpr));
+function layout(){if(!ready)return;const r=host.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,MOB?1.25:1.75);LW=Math.max(1,Math.round(r.width*dpr));LH=Math.max(1,Math.round(r.height*dpr));
 lc.width=tmp.width=LW;lc.height=tmp.height=LH;const pad=Math.min(LW,LH)*.1,s=Math.min((LW-pad*2)/img.width,(LH-pad*2)/img.height);
 box={w:img.width*s,h:img.height*s};box.x=(LW-box.w)/2;box.y=(LH-box.h)/2}
 function drawLogo(t,mx,my){if(!ready||!box)return;const dark=theme()==='dark';
@@ -1490,7 +1507,7 @@ if(el.classList.contains('tilt')&&!RM){const x=(e.clientX-r.left)/r.width-.5,y=(
 $$('.tilt').forEach(el=>el.addEventListener('pointerleave',()=>el.style.transform=''));
 $$('.mag').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();gsap.to(el,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35,duration:.4})});el.addEventListener('pointerleave',()=>gsap.to(el,{x:0,y:0,duration:.7,ease:'elastic.out(1,.4)'}))});
 
-$$('.fu').forEach((el,i)=>gsap.to(el,{opacity:1,y:0,duration:1.1,ease:'power3.out',delay:(i%2)*.08,scrollTrigger:{trigger:el,start:'top 90%'}}));
+$$('.fu').forEach((el,i)=>gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',delay:(i%3)*.06,scrollTrigger:{trigger:el,start:'top 90%'}}));
 $$('.cnt').forEach(el=>{const n=+el.dataset.n,o={v:0};ScrollTrigger.create({trigger:el,start:'top 92%',once:true,onEnter:()=>gsap.to(o,{v:n,duration:2.2,ease:'power2.out',onUpdate:()=>el.textContent=Math.round(o.v)})})});
 const pr=$('#prog');addEventListener('scroll',()=>{pr.style.transform=`scaleX(${scrollY/(document.documentElement.scrollHeight-innerHeight||1)})`},{passive:true});
 gsap.to('.rail i',{height:'100%',ease:'none',scrollTrigger:{trigger:'#steps',start:'top 70%',end:'bottom 70%',scrub:true}});
