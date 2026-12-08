@@ -507,6 +507,21 @@ html[data-view=advocate] #adv-tbar,html[data-view=client] #adv-tbar{display:flex
 .no-gsap .fu{opacity:1!important;transform:none!important}
 .cv>span{overflow-wrap:break-word;word-break:normal}
 @media (pointer:coarse){.tkc-chk{width:36px;height:36px}.cp{width:34px;height:34px}.tkc-mv button{width:40px;height:40px}}
+/* --- FAQ assistant --- */
+.ya{display:flex;flex-direction:column;min-height:480px;padding:0}
+.ya-h{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+#faq-log{flex:1;display:flex;flex-direction:column;gap:10px;padding:20px 22px;max-height:420px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ya-m{max-width:88%;padding:12px 16px;border-radius:16px 16px 16px 4px;background:var(--c1);border:1px solid var(--line);font-size:13px;line-height:1.55;white-space:pre-line;animation:ev .5s cubic-bezier(.16,1,.3,1)}
+.ya-m.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--inv);color:var(--invt);border-color:var(--inv)}
+.ya-dot{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--faint);animation:yad 1s infinite}
+.ya-dot:nth-child(2){animation-delay:.15s}.ya-dot:nth-child(3){animation-delay:.3s}
+@keyframes yad{50%{transform:translateY(-4px);opacity:.4}}
+#faq-q{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 16px;border-top:1px solid var(--line);min-height:68px}
+#faq-q .fc{text-transform:none;letter-spacing:.01em;font-size:12.5px;font-weight:600;line-height:1.35;text-align:left;white-space:normal;border-radius:14px;padding:10px 14px}
+#faq-q .fc.go{border-color:var(--acc);color:var(--acc)}
+.ya-f{display:flex;gap:8px;padding:0 22px 20px}
+.ya-f input{flex:1;min-width:0}
+.ya-f button{flex:none}
 </style>
 <link rel="canonical" href="https://lway.ua/">
 <meta property="og:url" content="https://lway.ua/"><meta property="og:image" content="https://lway.ua/logo-clean.png"><meta name="twitter:card" content="summary">
@@ -746,14 +761,10 @@ body::before{background:none!important}
 </section>
 
 <section id="faq" class="wrap py-32">
-  <div class="grid md:grid-cols-[1fr_1.4fr] gap-12 md:gap-24">
-    <div class="fu md:sticky md:top-32 self-start space-y-4"><span class="lbl acc">[ 05 / Питання та відповіді ]</span><h2 class="serif text-4xl md:text-5xl font-medium mt-4 leading-tight">Часті питання</h2><p class="text-sm leading-relaxed mut max-w-xs pt-2">Не знайшли відповідь? Напишіть нам - відповімо особисто.</p></div>
-    <div class="fu">
-      <details><summary class="hv">Як проходить перша консультація?</summary><p class="mut">Усна консультація безкоштовна: ви коротко описуєте питання через форму або телефоном, а адвокат оцінює ситуацію та перспективи. Якщо потрібно вивчити документи, консультація з аналізом коштує 1 000 грн.</p></details>
-      <details><summary class="hv">Чи гарантується конфіденційність?</summary><p class="mut">Так. Усі відомості, які ви повідомляєте адвокату, захищені адвокатською таємницею відповідно до закону.</p></details>
-      <details><summary class="hv">Як визначається вартість послуг?</summary><p class="mut">Консультація - безкоштовна або 1 000 грн з аналізом документів. Вартість подальшої роботи залежить від складності й обсягу та фіксується в договорі до початку співпраці.</p></details>
-      <details><summary class="hv">Чи працюєте ви з іноземними клієнтами?</summary><p class="mut">Так, ми супроводжуємо транскордонні угоди та інвестиції, зокрема з компаніями з країн ЄС.</p></details>
-    </div>
+  <div class="grid md:grid-cols-[1fr_1.4fr] gap-12 md:gap-24 items-start">
+    <div class="fu md:sticky md:top-32 self-start space-y-4"><span class="lbl acc">[ 05 / Питання та відповіді ]</span><h2 class="serif text-4xl md:text-5xl font-medium mt-4 leading-tight">Часті питання</h2><p class="text-sm leading-relaxed mut max-w-xs pt-2">Оберіть питання кнопкою або напишіть своє: ЮрАсистент відповість одразу. Не знайшли відповідь? Передайте запит адвокату просто в чаті.</p></div>
+    <div class="glass ya fu"><div class="ya-h"><span class="dot"></span><div><div class="font-semibold text-sm">ЮрАсистент L-WAY</div><div class="text-xs faint">Відповіді на часті питання 24/7</div></div></div>
+      <div id="faq-log" data-lenis-prevent aria-live="polite"></div><div id="faq-q"></div><form id="faq-f" class="ya-f" autocomplete="off"><input id="faq-in" maxlength="300" placeholder="Або напишіть своє питання…" aria-label="Ваше питання асистенту"><button type="submit" class="btn-o hv on">Надіслати</button></form></div>
   </div>
 </section>
 
@@ -1242,6 +1253,9 @@ const EN={
 "[ 05 / Питання та відповіді ]": "[ 05 / Questions and answers ]",
 "Часті питання": "FAQ",
 "Не знайшли відповідь? Напишіть нам - відповімо особисто.": "Did not find an answer? Write to us and we will reply personally.",
+"Оберіть питання кнопкою або напишіть своє: ЮрАсистент відповість одразу. Не знайшли відповідь? Передайте запит адвокату просто в чаті.": "Choose a question with a button or write your own: the assistant will answer right away. Did not find an answer? Send your request to the attorney right in the chat.",
+"ЮрАсистент L-WAY": "L-WAY Legal Assistant",
+"Відповіді на часті питання 24/7": "Answers to common questions 24/7",
 "Як проходить перша консультація?": "How does the first consultation work?",
 "Ви коротко описуєте питання через форму або телефоном. Керуючий адвокат вивчає ситуацію та повідомляє, чи можемо ми допомогти і в якому форматі.": "You briefly describe your matter via the form or by phone. The managing attorney reviews the situation and tells you whether and how we can help.",
 "Чи гарантується конфіденційність?": "Is confidentiality guaranteed?",
@@ -1479,6 +1493,7 @@ function applyLang(lang){
       });
     });
   });
+  try{window.lwYa&&lwYa()}catch(e){}
 }
 window.toggleLang=function(){applyLang(currentLang==='uk'?'en':'uk')};
 const langBtn=$('#lang-toggle');
@@ -1570,6 +1585,52 @@ const evs=['Документ завантажено до справи','Приз
 const tf=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit'}),feed=$('#feed');let ei=0;
 function addEv(){const d=document.createElement('div');d.className='ev flex gap-3 items-start';d.innerHTML=`<span class="faint tabular-nums text-[11px] pt-px">${tf.format(new Date())}</span><span>${T(evs[ei++%evs.length])}</span>`;feed.prepend(d);while(feed.children.length>5)feed.lastChild.remove()}
 addEv();addEv();setInterval(addEv,3500);
+(function(){const box=document.getElementById('faq-log'),qr=document.getElementById('faq-q'),yf=document.getElementById('faq-f'),yi=document.getElementById('faq-in');if(!box)return;
+const lg=()=>currentLang==='en'?'en':'uk';let yl=null,seq=0,asked=[],free=[];
+const TX={
+ hello:{uk:'Вітаю! Я ЮрАсистент L-WAY. Оберіть питання нижче або напишіть своє, і я відповім одразу.',en:'Hello! I am the L-WAY legal assistant. Choose a question below or write your own, and I will answer right away.'},
+ none:{uk:'Не знайшов точної відповіді на це питання. Оберіть одне з типових питань нижче або передайте запит адвокату: він відповість особисто.',en:'I could not find an exact answer to that. Choose one of the common questions below or send your request to the attorney, who will reply personally.'},
+ contact:{uk:'Зв’язатися з адвокатом',en:'Contact the attorney'},
+ done:{uk:'Готово: залиште контактні дані у формі, і адвокат зв’яжеться з вами.',en:'Done: leave your contact details in the form and the attorney will get back to you.'},
+ topicL:{uk:'Питання з чату',en:'Chat questions'},
+ ph:{uk:'Або напишіть своє питання…',en:'Or write your own question…'},send:{uk:'Надіслати',en:'Send'}};
+const FAQ=[
+ {re:/конфіденц|таємн|секрет|приватн|розголош|confiden|privacy|privilege|secret/i,
+  q:{uk:'Чи гарантується конфіденційність?',en:'Is confidentiality guaranteed?'},
+  a:{uk:'Так. Усі відомості, які ви повідомляєте адвокату, захищені адвокатською таємницею відповідно до закону.',en:'Yes. All information you share with the attorney is protected by attorney-client privilege under the law.'}},
+ {re:/іноземн|закордон|європ|євросоюз|нерезидент|foreign|abroad|cross-border|\beu\b|international|non-resident/i,
+  q:{uk:'Чи працюєте ви з іноземними клієнтами?',en:'Do you work with foreign clients?'},
+  a:{uk:'Так, ми супроводжуємо транскордонні угоди та інвестиції, зокрема з компаніями з країн ЄС.',en:'Yes, we support cross-border deals and investments, including with companies from EU countries.'}},
+ {re:/вартіст|ціна|ціни|скільки|коштує|кошту|оплат|гонорар|тариф|price|cost|fee|how much|pay|rate/i,
+  q:{uk:'Як визначається вартість послуг?',en:'How are fees determined?'},
+  a:{uk:'Консультація безкоштовна або 1 000 грн з аналізом документів. Вартість подальшої роботи залежить від складності й обсягу та фіксується в договорі до початку співпраці.',en:'The consultation is free, or UAH 1,000 with document analysis. The cost of further work depends on complexity and scope and is fixed in the contract before cooperation begins.'}},
+ {re:/консульт|перша|перш|зустріч|прийом|безкошт|безплат|consult|first|meeting|free|appointment/i,
+  q:{uk:'Як проходить перша консультація?',en:'How does the first consultation work?'},
+  a:{uk:'Усна консультація безкоштовна: ви коротко описуєте питання через форму або телефоном, а адвокат оцінює ситуацію та перспективи. Якщо потрібно вивчити документи, консультація з аналізом коштує 1 000 грн.',en:'The oral consultation is free: you briefly describe your matter via the form or by phone, and the attorney assesses the situation and its prospects. If documents need to be reviewed, a consultation with analysis costs UAH 1,000.'}}
+];
+const ORDER=[3,0,2,1];
+function msg(t,me){const d=document.createElement('div');d.className='ya-m'+(me?' me':'');d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
+function say(t,opts){const id=seq,d=msg('');d.innerHTML='<i class="ya-dot"></i><i class="ya-dot"></i><i class="ya-dot"></i>';qr.innerHTML='';
+ setTimeout(()=>{if(id!==seq)return;d.textContent=t;qr.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='fc'+(o.go?' go':'');b.textContent=o.t;
+   b.onclick=()=>{if(id!==seq)return;qr.innerHTML='';if(o.me)msg(o.t,1);o.fn()};qr.appendChild(b)});
+  box.scrollTop=box.scrollHeight},RM?0:700)}
+function chips(skip){const l=lg();
+ const o=ORDER.filter(i=>i!==skip).map(i=>({t:FAQ[i].q[l],me:1,fn:()=>reply(i)}));
+ o.push({t:TX.contact[l],go:1,fn:contact});return o}
+function reply(i){asked.push(i);say(FAQ[i].a[lg()],chips(i))}
+function summary(){const l=lg();const q=asked.map(i=>'— '+FAQ[i].q[l]).concat(free.map(x=>'— '+x));return TX.topicL[l]+':\n'+q.join('\n')}
+function contact(){if(window.openLeadModal){openLeadModal('Загальне питання');const m=document.getElementById('f-msg');if(m&&(asked.length||free.length))m.value=summary().slice(0,1000)}else document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+ say(TX.done[lg()],chips(-1))}
+function start(){seq++;yl=lg();asked=[];free=[];box.innerHTML='';qr.innerHTML='';say(TX.hello[yl],chips(-1))}
+function ui(){const l=lg();if(yi){yi.placeholder=TX.ph[l];yi.setAttribute('aria-label',l==='en'?'Your question to the assistant':'Ваше питання асистенту')}const b=yf&&yf.querySelector('button');if(b)b.textContent=TX.send[l]}
+window.lwYa=function(){ui();if(yl&&yl!==lg())start()};
+if(yf)yf.addEventListener('submit',e=>{e.preventDefault();const v=yi.value.trim();if(!v)return;yi.value='';msg(v,1);seq++;
+ const i=FAQ.findIndex(f=>f.re.test(v));
+ if(i>=0){asked.push(i);say(FAQ[i].a[lg()],chips(i))}
+ else{free.push(v);say(TX.none[lg()],chips(-1))}});
+ui();
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();start()}},{threshold:.3}).observe(box.parentNode)})();
 applyLang(currentLang);
 (function(){let tm;const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{if(currentLang==='en'){mo.disconnect();applyLang('en');obs()}},150)});
 function obs(){I18N_ROOTS.forEach(sel=>{const r=$(sel);if(r)mo.observe(r,{childList:true,subtree:true})})}obs();
