@@ -3074,8 +3074,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&leadM.classList.contains('on
 /* ===== LW intro: символы -> фраза LEGAL WAY -> логотип -> сайт (монохром, лёгкая версия) ===== */
 (function(){
 const pre=$('#pre'),cv=$('#prc'),lab=$('#prl');let shown=false,gone=false;
-const FAST=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||sessionStorage.getItem('lw_seen')==='1'||!!store.get(KT)}catch(e){return false}})();try{sessionStorage.setItem('lw_seen','1')}catch(e){}
-const SPD=FAST?4.2:1;
+const FAST=false,SPD=1;
 function site(){
   if(shown)return;shown=true;window.__lwSite=performance.now();
   gsap.from('#h1>span',{yPercent:60,opacity:0,duration:1.2,stagger:.15,ease:'power4.out'});
