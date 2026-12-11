@@ -943,6 +943,26 @@ html[data-view=client] #adv-tbar .btn-o{width:36px;padding:0;display:grid;place-
 html[data-view=client] #adv-tbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:960px){html[data-view=client] #adv-tbar{height:54px;padding:0 14px}
 html[data-view=client] #view-client>.wrap{padding-inline:14px!important}}
+html[data-view=advocate],html[data-view=client]{overflow-x:hidden}
+#view-advocate .app{overflow-x:clip}
+#view-advocate .ac,#view-advocate .ac>div{min-width:0;max-width:100%}
+@media(hover:none){#view-advocate .ni:not(.on):hover{background:none;color:var(--mut)}
+#view-advocate .kc:hover{transform:none;box-shadow:var(--sh)}}
+@media(max-width:960px){#view-advocate .top{padding-top:env(safe-area-inset-top,0px);height:calc(54px + env(safe-area-inset-top,0px))}
+#view-advocate .sb{padding-top:env(safe-area-inset-top,0px)}
+#view-advocate .dd{top:calc(60px + env(safe-area-inset-top,0px))}
+#view-advocate .dt.stk,#view-advocate .dt.stk tbody{display:block}
+#view-advocate .dt.stk thead{display:none}
+#view-advocate .dt.stk tr{display:block;padding:12px 14px;border-top:1px solid var(--line)}
+#view-advocate .dt.stk tr:first-child{border-top:0}
+#view-advocate .dt.stk td{display:block;padding:3px 0;border:0}
+#view-advocate .dt.stk td::before{content:attr(data-l);display:block;font:600 10px var(--ff);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+#view-advocate .dt.stk td[colspan]::before{content:none}
+#view-advocate .kp .kc:last-child:nth-child(odd){grid-column:1/-1}}
+html[data-view=client] #cl-viewas{background:#1d5a3f!important;color:#fff!important}
+html[data-theme=dark][data-view=client] #cl-viewas{background:#143d2c!important}
+html[data-view=client] #cl-viewas [data-exit-viewas]{background:#fff!important;color:#1d5a3f!important;border-color:#fff!important}
+@media(max-width:960px){html[data-view=client] #adv-tbar{padding-top:env(safe-area-inset-top,0px);height:calc(54px + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body><a class="lw-skip" href="#hero">Перейти до змісту</a>
@@ -2298,7 +2318,7 @@ function openLink(url){
 }
 let dlBusy=false;
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('.dl-btn');if(!b)return;
+  const b=e.target.closest('.dl-btn');if(!b||b.closest('#view-client'))return;
   e.preventDefault();e.stopPropagation();
   if(dlBusy)return;
   const token=store.get(KT);
@@ -3078,7 +3098,7 @@ $('#cl-num').textContent=dash(c.num)+(c.kind==='other'?' · позасудова
 const st=$('#cl-status');st.textContent=c.status||'У роботі';st.className='chip '+(c.active?'ok':'mut');
 $('#cl-tl').innerHTML=ST.map((s,i)=>{
   const cls=(s.s==='done'||s.s==='d')?'d':(s.s==='cur'||s.s==='c')?'c':'';
-  const dl=(s.docs&&s.docs.length)?'<div class="flex flex-wrap gap-2 mt-2">'+s.docs.map(d=>safeUrl(d.url)?`<a href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener noreferrer" class="chip acc" style="text-decoration:none">${esc(d.name)}</a>`:`<span class="chip mut">${esc(d.name)}</span>`).join('')+'</div>':'';
+  const dl=(s.docs&&s.docs.length)?'<div class="flex flex-wrap gap-2 mt-2">'+s.docs.map(d=>`<span class="chip mut">${esc(d.name)}</span>`).join('')+'</div>':'';
   return `<li class="${cls}"><i>${cls==='d'?'✓':i+1}</i><div><span>${esc(s.t)}</span><div class="text-[11px] faint">${esc(s.sub)}</div>${dl}</div></li>`;
 }).join('');
 const allDone=!c.active&&CUR===ST.length-1;
@@ -3088,13 +3108,7 @@ if(evBox){const E=Array.isArray(c.events)?c.events:[];
   evBox.innerHTML=E.length?'<div class="lbl faint" style="font-size:10px">'+T('Хронологія та завдання')+'</div>'+E.map(e=>`<div class="flex justify-between items-start gap-3 text-sm"><div style="min-width:0;${e.done?'opacity:.55;text-decoration:line-through':''}">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">${esc(e.title)}</a>`:esc(e.title)}<div class="text-[11px] faint">${esc(EV_LBL[e.kind]||'Подія')}${e.time?' · '+esc(e.time):''}</div></div><span class="text-xs mut" style="white-space:nowrap">${e.date?esc(fmtYmd(e.date)):'-'}</span></div>`).join(''):'';}
 const ev=nextEv(c);$('#cl-next-d').textContent=ev?fmtYmd(ev.date)+(ev.time?', '+ev.time:''):'-';
 $('#cl-next-l').textContent=ev?ev.label+(c.court?' · '+c.court:''):'Найближчих подій немає';{const nb=$('#cl-next-d').closest('.glass');if(nb)nb.classList.toggle('is-empty',!ev)}
-const D=c.docs||[];$('#cl-docs').innerHTML=D.length?D.map(d=>{
-  const isContract=/^договір/i.test(String(d.name||''));
-  const btn=isContract
-    ?`<button type="button" class="chip acc dl-btn doc-dl" data-url="${esc(d.url||'')}">Завантажити PDF</button>`
-    :(safeUrl(d.url)?`<a href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener noreferrer" class="chip acc doc-dl" style="text-decoration:none">Завантажити PDF</a>`:'');
-  return `<div class="doc-row"><span class="doc-n">${esc(d.name)}</span>${btn}</div>`;
-}).join(''):'<div class="text-xs faint">Документів поки немає</div>';}
+const D=c.docs||[];$('#cl-docs').innerHTML=D.length?D.map(d=>`<div class="doc-row"><span class="doc-n">${esc(d.name)}</span><span class="chip mut">Через адвоката</span></div>`).join('')+'<div class="text-xs faint" style="margin-top:10px">Копії документів надсилає ваш адвокат у Telegram за запитом.</div>':'<div class="text-xs faint">Документів поки немає</div>';}
 
 function renderAdvStats(){$('#adv-date').textContent=df.format(new Date());const t=kyivYmd(),lim=dayNum(t)+7;
 const wk=y=>y&&y>=t&&dayNum(y)<=lim;
@@ -3558,7 +3572,7 @@ function build(){
 const d=document,$=(s,r)=>(r||d).querySelector(s),$$=(s,r)=>[].slice.call((r||d).querySelectorAll(s));
 const W=()=>window.__LW,G=()=>W().get();
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ok=v=>{v=String(v==null?'':v).trim();return v&&v!=='-'&&v!=='null'&&v!=='undefined'?v:''};
+const ok=v=>{v=String(v==null?'':v).trim();return v&&v!=='-'&&v!=='null'&&v!=='undefined'&&!/^#(ERROR|N\/A|REF|VALUE|NAME|DIV)/i.test(v)?v:''};
 const fd=y=>y?String(y).split('-').reverse().join('.'):'';
 const pad=n=>(n<10?'0':'')+n;
 const rel=n=>n<0?'прострочено на '+(-n)+' дн.':n===0?'сьогодні':n===1?'завтра':'через '+n+' дн.';
@@ -3592,13 +3606,13 @@ const evRow=e=>'<button type="button" class="evr" '+ea(e)+'><i class="'+e.t+'"><
 function dash(){const g=G(),t=W().ymd(),act=g.CASES.filter(c=>c.active),al=alerts();
 const late=g.reg.filter(r=>r.due&&r.due<t).length,hT=act.filter(c=>c.hearing===t).length;
 const K=[['Активні справи',act.length,'cases'],['Клієнти',g.CLIENTS.length,'clients'],['Відкриті завдання',$('#tk-s1').textContent,'tasks'],['Засідання за 7 днів',$('#adv-s2').textContent,'calendar'],['Прострочені строки',late,'registry']];
-const rows=act.slice(0,8).map(c=>{const k=W().caseNo(c),r=g.reg.find(x=>x.key===k)||{};return '<tr data-case-open="'+esc(k)+'"><td class="mono">'+esc(k)+'</td><td>'+esc(ok(c.client)||'—')+'<br><span class="faint" style="font-size:11.5px">'+esc(ok(c.subject))+'</span></td><td><span class="ch">'+esc(WHO[r.who]||'—')+'</span></td><td>'+(c.ev?esc(c.ev.label)+'<br><span class="'+(c.d<=3?'amb':'faint')+'" style="font-size:11.5px">'+fd(c.ev.date)+' · '+rel(c.d)+'</span>':'<span class="faint">без дати</span>')+'</td></tr>'}).join('');
+const rows=act.slice(0,8).map(c=>{const k=W().caseNo(c),r=g.reg.find(x=>x.key===k)||{};return '<tr data-case-open="'+esc(k)+'"><td class="mono" data-l="№ справи">'+esc(k)+'</td><td data-l="Клієнт / предмет">'+esc(ok(c.client)||'—')+'<br><span class="faint" style="font-size:11.5px">'+esc(ok(c.subject))+'</span></td><td data-l="Чий хід"><span class="ch">'+esc(WHO[r.who]||'—')+'</span></td><td data-l="Наступна дія">'+(c.ev?esc(c.ev.label)+'<br><span class="'+(c.d<=3?'amb':'faint')+'" style="font-size:11.5px">'+fd(c.ev.date)+' · '+rel(c.d)+'</span>':'<span class="faint">без дати</span>')+'</td></tr>'}).join('');
 const today=al.filter(x=>x.n<=0).slice(0,8),log=[];Object.keys(g.log||{}).forEach(k=>(g.log[k]||[]).forEach(x=>log.push([k,x])));log.sort((a,b)=>b[1].t-a[1].t);
 const dv=v=>WHO[v]||ok(v)||'—';
 const act2=log.slice(0,7).map(([k,x])=>{const it=g.reg.find(r=>r.key===k)||{};const tx=x.k==='chg'?(RGL[x.f]||x.f)+': '+dv(x.o)+' → '+dv(x.n):(x.a||x.n||'Запис');return '<div class="evr" style="cursor:default"><i></i><div>'+esc(tx)+'<small>'+esc((it.client||'')+(it.sub?' · '+it.sub:'')||k)+'</small></div><time>'+new Date(x.t).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time></div>'}).join('');
 return pg('Вітаємо в кабінеті',new Intl.DateTimeFormat('uk-UA',{dateStyle:'full',timeZone:'Europe/Kyiv'}).format(new Date())+' · сьогодні: засідань — '+hT+', потребують уваги — '+today.length,'<button class="btn-o on" type="button" data-act="newtask">+ Завдання</button><button class="btn-o" type="button" data-act="newdoc">Документ</button>')+
 '<div class="kp">'+K.map(k=>'<button type="button" class="kc" data-go="'+k[2]+'"><span>'+k[0]+'</span><b>'+k[1]+'</b></button>').join('')+'</div>'+
-'<div class="dg"><div>'+pn('Мої справи','<div class="tw"><table class="dt m3"><thead><tr><th>№ справи</th><th>Клієнт / предмет</th><th>Чий хід</th><th>Наступна дія</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">'+em('Активних справ немає')+'</td></tr>')+'</tbody></table></div>','<button class="btn-o" type="button" data-go="cases">Усі справи</button>')+
+'<div class="dg"><div>'+pn('Мої справи','<div class="tw"><table class="dt stk"><thead><tr><th>№ справи</th><th>Клієнт / предмет</th><th>Чий хід</th><th>Наступна дія</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">'+em('Активних справ немає')+'</td></tr>')+'</tbody></table></div>','<button class="btn-o" type="button" data-go="cases">Усі справи</button>')+
 pn('Остання активність',act2||em('Історія змін реєстру порожня','Зміни у «Реєстрі строків» з’являться тут'))+'</div><div>'+
 pn('Сьогодні',today.length?today.map(evRow).join(''):em('На сьогодні нічого термінового'))+
 pn('Швидкі дії','<div class="qa"><button class="btn-o" type="button" data-act="newcase">Справа без суду</button><button class="btn-o" type="button" disabled title="Потрібен backend-модуль">Клієнт · скоро</button><button class="btn-o" type="button" data-act="newdoc">Створити документ</button><button class="btn-o" type="button" data-act="newtask">Додати завдання</button></div>')+'</div></div>'}
@@ -3633,7 +3647,7 @@ const reg=cons.length?cons.map(x=>'<div class="evr" style="cursor:default"><i></
 const lh=lg.length?lg.slice(0,8).map(x=>'<div class="evr" style="cursor:default"><i class="due"></i><div>'+esc(x.type)+'<small>'+esc(x.c+' · '+(x.client||''))+'</small></div><time>'+new Date(x.t).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</time></div>').join(''):em('Ще нічого не формувалось','Журнал веде цей браузер: сервер не зберігає перелік')
 return pg('Документи','Генератор клопотань, реєстр договорів і журнал формування')+'<div class="two"><div>'+pn('Генератор документа',form)+pn('Попередній перегляд',prev)+'</div><div>'+pn('Реєстр: договори клієнтів',reg)+pn('Сформовано з цього пристрою',lh)+'</div></div>'}
 /* ---------- Архів / Аналітика ---------- */
-function arch(){const a=G().CASES.filter(c=>!c.active);return pg('Архів','Завершені та неактивні справи')+pn('Справи ('+a.length+')',a.length?'<div class="tw"><table class="dt"><thead><tr><th>№ справи</th><th>Суд</th><th>Клієнт</th><th>Предмет</th></tr></thead><tbody>'+a.map(c=>'<tr data-case-open="'+esc(W().caseNo(c))+'"><td class="mono">'+esc(W().caseNo(c))+'</td><td>'+esc(ok(c.court)||'—')+'</td><td>'+esc(ok(c.client)||'—')+'</td><td>'+esc(ok(c.subject)||'—')+'</td></tr>').join('')+'</tbody></table></div>':em('Архів порожній'))}
+function arch(){const a=G().CASES.filter(c=>!c.active);return pg('Архів','Завершені та неактивні справи')+pn('Справи ('+a.length+')',a.length?'<div class="tw"><table class="dt stk"><thead><tr><th>№ справи</th><th>Суд</th><th>Клієнт</th><th>Предмет</th></tr></thead><tbody>'+a.map(c=>'<tr data-case-open="'+esc(W().caseNo(c))+'"><td class="mono" data-l="№ справи">'+esc(W().caseNo(c))+'</td><td data-l="Суд">'+esc(ok(c.court)||'—')+'</td><td data-l="Клієнт">'+esc(ok(c.client)||'—')+'</td><td data-l="Предмет">'+esc(ok(c.subject)||'—')+'</td></tr>').join('')+'</tbody></table></div>':em('Архів порожній'))}
 const cnt=(l,f)=>{const m={};l.forEach(x=>{const k=ok(f(x))||'—';m[k]=(m[k]||0)+1});return Object.keys(m).map(k=>[k,m[k]]).sort((a,b)=>b[1]-a[1]).slice(0,7)};
 const bars=r=>{const mx=Math.max.apply(null,r.map(x=>x[1]).concat(1));return r.length?'<div class="pbd">'+r.map(x=>'<div class="br"><span>'+esc(x[0])+'</span><i><u style="width:'+x[1]/mx*100+'%"></u></i><b>'+x[1]+'</b></div>').join('')+'</div>':em('Немає даних')};
 function ana(){const g=G(),a=g.CASES.filter(c=>c.active);return pg('Аналітика','Розрахунок на основі даних, що вже є в кабінеті')+'<div class="two"><div>'+pn('Активні справи за судом',bars(cnt(a,c=>c.court)))+pn('Чий хід у реєстрі',bars(cnt(g.reg,r=>WHO[r.who])))+'</div><div>'+pn('Клієнти за типом',bars(cnt(g.CLIENTS,c=>c.type)))+pn('Завдання',bars([['Відкриті',+$('#tk-s1').textContent||0],['Термінові',+$('#tk-s2').textContent||0],['Прострочені',+$('#tk-s3').textContent||0]]))+'</div></div>'}
@@ -3663,7 +3677,7 @@ const mine=g.CASES.filter(x=>norm(x.client)===norm(c.name)),ph=String(c.phone||'
 const tk=g.TASKS.filter(t=>!t.done&&norm(g.meta(t).client)&&(nm.indexOf(norm(g.meta(t).client))>-1||norm(g.meta(t).client).indexOf(nm)>-1));
 const f=(Array.isArray(c.all)&&c.all.length)?c.all:[['ID',c.id],['Тип',c.type],['РНОКПП / ЄДРПОУ',c.taxId],['Телефон',c.phone],['Адреса',c.address]];
 return pg(esc(c.name),esc(ok(c.type)||'Клієнт')+' · '+esc(c.id),'<button class="btn-o" data-go="clients">← Клієнти</button><button class="btn-o on" type="button" data-viewas="'+cliIdx+'">Кабінет клієнта</button>')+
-'<div class="two"><div>'+pn('Контактні та реєстраційні дані',kv(f)+'<div class="qa">'+(c.phone?'<a class="btn-o" href="tel:'+esc(c.phone)+'">Подзвонити</a>':'')+(ph?'<a class="btn-o" target="_blank" rel="noopener noreferrer" href="https://t.me/+'+ph+'">Telegram</a>':'')+'</div>')+
+'<div class="two"><div>'+pn('Контактні та реєстраційні дані','<div class="pbd">'+kv(f)+'</div><div class="qa">'+(c.phone?'<a class="btn-o" href="tel:'+esc(c.phone)+'">Подзвонити</a>':'')+(ph?'<a class="btn-o" target="_blank" rel="noopener noreferrer" href="https://t.me/+'+ph+'">Telegram</a>':'')+'</div>')+
 pn('Пов’язані справи ('+mine.length+')',mine.length?mine.map(x=>'<button type="button" class="evr" data-case-open="'+esc(W().caseNo(x))+'"><i></i><div>'+esc(W().caseNo(x))+'<small>'+esc(ok(x.subject)||ok(x.court))+'</small></div><time>'+(x.active?'активна':'архів')+'</time></button>').join(''):em('Справ у реєстрі не знайдено'))+'</div><div>'+
 pn('Документи',c.contractUrl?'<div class="pbd"><button type="button" class="btn-o dl-btn" data-url="'+esc(c.contractUrl)+'" data-phone="'+esc(ph)+'" data-cid="'+esc(c.id||'')+'">Завантажити договір (PDF)</button></div>':em('Договору немає'))+
 pn('Завдання ('+tk.length+')',tk.length?tk.slice(0,8).map(t=>'<div class="evr" style="cursor:default"><i class="task"></i><div>'+esc(g.meta(t).title)+'<small>'+(t.deadline?fd(String(t.deadline).slice(0,10)):'без дедлайну')+'</small></div></div>').join(''):em('Відкритих завдань немає'))+
@@ -3716,7 +3730,7 @@ const rowKey=el=>{const s=el.querySelector('td:first-child span,.font-mono');ret
 d.addEventListener('click',e=>{if(e.target.closest('button,a,.cp'))return;const r=e.target.closest('#adv-body tr,#adv-mobile-cards .glass');if(!r)return;const k=rowKey(r);if(k&&k!=='-'){cd.dataset.k=k;openCase(k)}});
 d.addEventListener('change',e=>{if(e.target.id==='g-c'){GS.c=e.target.value;paint('docs')}if(e.target.id==='g-d')GS.dt=e.target.value});
 /* глобальний пошук */
-const gs=$('#gs'),gdd=$('#gs-dd');
+const gs=$('#gs'),gdd=$('#gs-dd');if(matchMedia('(pointer:coarse)').matches)gs.placeholder='Пошук справ, клієнтів…';
 gs.addEventListener('input',()=>{const q=norm(gs.value);if(q.length<2||!ready()){gdd.classList.remove('on');return}const g=G(),sec=(t,a)=>a.length?'<h4>'+t+'</h4>'+a.join(''):'';
 const c=g.CASES.filter(x=>norm([W().caseNo(x),x.court,x.client,x.subject].join(' ')).indexOf(q)>-1).slice(0,5).map(x=>'<button class="it" data-case-open="'+esc(W().caseNo(x))+'"><div>'+esc(W().caseNo(x))+'<small>'+esc(ok(x.client)+' · '+ok(x.subject))+'</small></div></button>');
 const cl=[];g.CLIENTS.forEach((x,i)=>{if(norm([x.name,x.phone,x.id,x.taxId].join(' ')).indexOf(q)>-1&&cl.length<5)cl.push('<button class="it" data-cli="'+i+'"><div>'+esc(x.name)+'<small>'+esc(x.id+' · '+ok(x.phone))+'</small></div></button>')});
